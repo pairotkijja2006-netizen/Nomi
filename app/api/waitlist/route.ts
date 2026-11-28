@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { isValidEmail, normalizeEmail } from "@/lib/email";
-import { getWaitlistStore } from "@/lib/waitlist-store";
+import { addToWaitlist } from "@/lib/waitlist-store";
+import { sendWelcomeEmail } from "@/lib/welcome-email";
 
 const RATE_LIMIT = 8;
 const RATE_WINDOW_MS = 60_000;
@@ -48,13 +50,9 @@ export async function POST(request: Request) {
     );
   }
 
+  let result;
   try {
-    const store = await getWaitlistStore();
-    const result = await store.add(email);
-    return Response.json(
-      { ok: true, alreadyJoined: result === "exists" },
-      { status: result === "created" ? 201 : 200 },
-    );
+    result = await addToWaitlist(email);
   } catch (error) {
     console.error("[waitlist] failed to save email", error);
     return Response.json(
@@ -62,4 +60,19 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
+
+  if (result === "created") {
+    after(async () => {
+      try {
+        await sendWelcomeEmail(email);
+      } catch (error) {
+        console.error("[waitlist] failed to send welcome email", error);
+      }
+    });
+  }
+
+  return Response.json(
+    { ok: true, alreadyJoined: result === "exists" },
+    { status: result === "created" ? 201 : 200 },
+  );
 }
