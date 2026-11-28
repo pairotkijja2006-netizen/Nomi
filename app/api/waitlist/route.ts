@@ -4,6 +4,7 @@ import { isValidName, normalizeName } from "@/lib/name";
 import { combinePhone, isValidPhone } from "@/lib/phone";
 import { addToWaitlist } from "@/lib/waitlist-store";
 import { sendWelcomeEmail } from "@/lib/welcome-email";
+import { sendWelcomeText } from "@/lib/welcome-text";
 
 const RATE_LIMIT = 8;
 const RATE_WINDOW_MS = 60_000;
@@ -77,8 +78,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (result === "created" && email) {
+  if (result === "created") {
     after(async () => {
+      try {
+        await sendWelcomeText(phone);
+      } catch (error) {
+        console.error("[waitlist] failed to send text message", error);
+      }
+      if (!email) return;
       try {
         await sendWelcomeEmail(email);
       } catch (error) {

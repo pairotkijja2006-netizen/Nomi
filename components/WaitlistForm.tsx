@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { isValidEmail, normalizeEmail } from "@/lib/email";
 import { isValidName, normalizeName } from "@/lib/name";
 import { COUNTRIES, DEFAULT_COUNTRY_ID } from "@/lib/countries";
-import { combinePhone, isValidPhone } from "@/lib/phone";
+import { combinePhone, formatNationalNumber, isValidPhone } from "@/lib/phone";
 import { WAITLIST_INPUT_ID, WAITLIST_SECTION_ID } from "@/lib/scroll-to-waitlist";
 import { Mascot } from "./Logo";
 import { SparkleBurst } from "./SparkleBurst";
@@ -258,23 +258,32 @@ export function WaitlistForm({ className }: { className?: string }) {
                 aria-describedby={showError ? errorId : undefined}
                 className={fieldClass(Boolean(showError))}
               />
-              <div className="flex gap-2">
+              <div
+                className={cn(
+                  "flex h-12 items-center rounded-full border-[1.5px] bg-white focus-within:ring-4",
+                  showError
+                    ? "border-[#d9776f] focus-within:ring-blush/50"
+                    : "border-cocoa/15 focus-within:border-cocoa/40 focus-within:ring-butter/45",
+                )}
+              >
                 <select
                   name="country"
                   aria-label="Country code"
                   autoComplete="tel-country-code"
                   value={country}
                   disabled={isLoading}
-                  onChange={(e) => setCountry(e.target.value)}
-                  className={cn(
-                    fieldClass(Boolean(showError)),
-                    "w-[11.5rem] shrink-0 appearance-none bg-[length:12px] bg-[right_0.85rem_center] bg-no-repeat pr-8 sm:w-52",
-                    "bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5 6 6.5 11 1.5%27 fill=%27none%27 stroke=%27%2359392E%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E')]",
-                  )}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setCountry(next);
+                    const dial = COUNTRIES.find((item) => item.id === next)?.dial ?? "1";
+                    setPhone((current) => formatNationalNumber(dial, current));
+                  }}
+                  className="h-full w-[6.5rem] shrink-0 appearance-none bg-transparent bg-[length:10px] bg-[right_0.4rem_center] bg-no-repeat pl-4 pr-5 text-base font-bold text-cocoa outline-none disabled:opacity-60 bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5 6 6.5 11 1.5%27 fill=%27none%27 stroke=%27%2359392E%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E')]"
                 >
                   {COUNTRIES.map((item) => (
                     <option key={item.id} value={item.id}>
-                      +{item.dial} {item.name}
+                      +{item.dial}
+                      {item.dial === "1" ? ` ${item.id}` : ""}
                     </option>
                   ))}
                 </select>
@@ -283,11 +292,16 @@ export function WaitlistForm({ className }: { className?: string }) {
                   name="phone"
                   inputMode="tel"
                   autoComplete="tel-national"
-                  placeholder="Phone number"
+                  placeholder={
+                    COUNTRIES.find((item) => item.id === country)?.dial === "1"
+                      ? "(604) 555-1234"
+                      : "Phone number"
+                  }
                   value={phone}
                   disabled={isLoading}
                   onChange={(e) => {
-                    setPhone(e.target.value);
+                    const dial = COUNTRIES.find((item) => item.id === country)?.dial ?? "1";
+                    setPhone(formatNationalNumber(dial, e.target.value));
                     if (status === "error") {
                       setStatus("idle");
                       setError(null);
@@ -295,7 +309,7 @@ export function WaitlistForm({ className }: { className?: string }) {
                   }}
                   aria-invalid={Boolean(showError)}
                   aria-describedby={showError ? errorId : undefined}
-                  className={cn(fieldClass(Boolean(showError)), "min-w-0 flex-1")}
+                  className="h-full min-w-0 flex-1 bg-transparent pr-5 text-base text-cocoa outline-none placeholder:text-cocoa-soft/75 disabled:opacity-60"
                 />
               </div>
 
