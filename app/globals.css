@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+}
+
+@theme {
+  --color-cream: #fffcf7;
+  --color-cocoa: #59392e;
+  --color-cocoa-soft: #7a5b50;
+  --color-butter: #ffd17c;
+  --color-butter-deep: #ffc55a;
+  --color-sage: #b5cc78;
+  --color-peach: #f9d9ce;
+  --color-blush: #ffb5b5;
+
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 1.2s ease-out both;
+  --animate-nomi-bounce: nomi-bounce 2.8s ease-in-out infinite;
+  --animate-doodle-float: doodle-float var(--float-duration, 7s) ease-in-out
+    var(--float-delay, 0s) infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes nomi-bounce {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0) scale(1, 1);
+    }
+    25% {
+      transform: translateY(-3px) scale(0.98, 1.02);
+    }
+    45% {
+      transform: translateY(0) scale(1.03, 0.97);
+    }
+  }
+
+  @keyframes doodle-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-7px) rotate(2deg);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-cocoa);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-butter);
+  color: var(--color-cocoa);
+}
+
+.doodle :is(path, circle, ellipse, line, rect, polyline, polygon) {
+  vector-effect: non-scaling-stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

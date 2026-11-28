@@ -1,0 +1,65 @@
+import { isValidEmail, normalizeEmail } from "@/lib/email";
+import { getWaitlistStore } from "@/lib/waitlist-store";
+
+const RATE_LIMIT = 8;
+const RATE_WINDOW_MS = 60_000;
+const recentRequests = new Map<string, number[]>();
+
+function isRateLimited(key: string) {
+  const now = Date.now();
+  const hits = (recentRequests.get(key) ?? []).filter(
+    (t) => now - t < RATE_WINDOW_MS,
+  );
+  hits.push(now);
+  recentRequests.set(key, hits);
+  if (recentRequests.size > 5_000) recentRequests.clear();
+  return hits.length > RATE_LIMIT;
+}
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  // Honeypot: real visitors never fill the hidden "company" field.
+  if (typeof body.company === "string" && body.company.length > 0) {
+    return Response.json({ ok: true, alreadyJoined: false }, { status: 201 });
+  }
+
+  const email = normalizeEmail(body.email);
+  if (!isValidEmail(email)) {
+    return Response.json(
+      { error: "Please enter a valid email address." },
+      { status: 422 },
+    );
+  }
+
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    request.headers.get("x-real-ip") ??
+    "unknown";
+  if (isRateLimited(ip)) {
+    return Response.json(
+      { error: "Whoa, slow down chef! Please try again in a minute." },
+      { status: 429 },
+    );
+  }
+
+  try {
+    const store = await getWaitlistStore();
+    const result = await store.add(email);
+    return Response.json(
+      { ok: true, alreadyJoined: result === "exists" },
+      { status: result === "created" ? 201 : 200 },
+    );
+  } catch (error) {
+    console.error("[waitlist] failed to save email", error);
+    return Response.json(
+      { error: "Something went wrong on our end. Please try again." },
+      { status: 500 },
+    );
+  }
+}
