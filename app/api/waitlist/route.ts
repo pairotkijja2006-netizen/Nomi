@@ -42,9 +42,9 @@ export async function POST(request: Request) {
       { status: 422 },
     );
   }
-  if (!isValidEmail(email)) {
+  if (email && !isValidEmail(email)) {
     return Response.json(
-      { error: "Please enter a valid email address." },
+      { error: "Hmm, that email doesn't look quite right." },
       { status: 422 },
     );
   }
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (result === "created") {
+  if (result === "created" && email) {
     after(async () => {
       try {
         await sendWelcomeEmail(email);

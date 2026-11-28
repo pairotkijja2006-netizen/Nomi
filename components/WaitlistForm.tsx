@@ -89,13 +89,9 @@ export function WaitlistForm({ className }: { className?: string }) {
       inputRef.current?.focus();
       return;
     }
-    if (!isValidEmail(normalized)) {
+    if (normalized && !isValidEmail(normalized)) {
       setStatus("error");
-      setError(
-        normalized
-          ? "Hmm, that email doesn't look quite right."
-          : "Please enter your email address.",
-      );
+      setError("Hmm, that email doesn't look quite right.");
       return;
     }
     if (!isValidPhone(normalizedPhone)) {
@@ -105,12 +101,6 @@ export function WaitlistForm({ className }: { className?: string }) {
           ? "Hmm, that phone number doesn't look quite right."
           : "Please enter your phone number.",
       );
-      return;
-    }
-
-    if (joined.current.has(normalized) || joined.current.has(normalizedPhone)) {
-      setAlreadyJoined(true);
-      setStatus("success");
       return;
     }
 
@@ -254,7 +244,7 @@ export function WaitlistForm({ className }: { className?: string }) {
                 name="email"
                 inputMode="email"
                 autoComplete="email"
-                placeholder="Enter your email"
+                placeholder="Email (optional)"
                 value={email}
                 disabled={isLoading}
                 onChange={(e) => {
