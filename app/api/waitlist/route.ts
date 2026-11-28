@@ -1,5 +1,7 @@
 import { after } from "next/server";
 import { isValidEmail, normalizeEmail } from "@/lib/email";
+import { isValidName, normalizeName } from "@/lib/name";
+import { combinePhone, isValidPhone } from "@/lib/phone";
 import { addToWaitlist } from "@/lib/waitlist-store";
 import { sendWelcomeEmail } from "@/lib/welcome-email";
 
@@ -31,10 +33,24 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, alreadyJoined: false }, { status: 201 });
   }
 
+  const name = normalizeName(body.name);
   const email = normalizeEmail(body.email);
+  const phone = combinePhone(body.country, body.phone);
+  if (!isValidName(name)) {
+    return Response.json(
+      { error: "Please enter your name." },
+      { status: 422 },
+    );
+  }
   if (!isValidEmail(email)) {
     return Response.json(
       { error: "Please enter a valid email address." },
+      { status: 422 },
+    );
+  }
+  if (!isValidPhone(phone)) {
+    return Response.json(
+      { error: "Please enter a valid phone number." },
       { status: 422 },
     );
   }
@@ -52,7 +68,7 @@ export async function POST(request: Request) {
 
   let result;
   try {
-    result = await addToWaitlist(email);
+    result = await addToWaitlist({ name, email, phone });
   } catch (error) {
     console.error("[waitlist] failed to save email", error);
     return Response.json(

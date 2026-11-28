@@ -17,7 +17,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Signups are posted to `POST /api/waitlist`, which:
 
-1. Trims and lowercases the email, then saves it to the `waitlist` collection in the `nomi-5df76` Firestore database. Each document ID is a SHA-256 hash of the email, so the same person can't join twice.
+1. Saves the name, email, and phone number to the `waitlist` collection in the `nomi-5df76` Firestore database. The document ID is a SHA-256 hash of the email, and the phone number is stored separately, so neither can be used twice.
 2. For new signups only, sends a welcome email over SMTP after the response is returned, so the form stays fast. If sending fails, the signup is still saved and the error is logged.
 
 ### One-time setup

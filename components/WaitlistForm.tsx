@@ -4,6 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { isValidEmail, normalizeEmail } from "@/lib/email";
+import { isValidName, normalizeName } from "@/lib/name";
+import { COUNTRIES, DEFAULT_COUNTRY_ID } from "@/lib/countries";
+import { combinePhone, isValidPhone } from "@/lib/phone";
 import { WAITLIST_INPUT_ID, WAITLIST_SECTION_ID } from "@/lib/scroll-to-waitlist";
 import { Mascot } from "./Logo";
 import { SparkleBurst } from "./SparkleBurst";
@@ -13,6 +16,16 @@ type Status = "idle" | "loading" | "success" | "error";
 const STORAGE_KEY = "nomi:waitlist-emails";
 const NETWORK_ERROR =
   "We couldn't reach the kitchen. Check your connection and try again.";
+
+function fieldClass(invalid: boolean) {
+  return cn(
+    "h-12 w-full rounded-full border-[1.5px] bg-white px-5 text-base text-cocoa outline-none transition",
+    "placeholder:text-cocoa-soft/75 focus:ring-4 disabled:opacity-60",
+    invalid
+      ? "border-[#d9776f] focus:ring-blush/50"
+      : "border-cocoa/15 hover:border-cocoa/30 focus:border-cocoa/40 focus:ring-butter/45",
+  );
+}
 
 function readJoinedEmails(): string[] {
   try {
@@ -34,7 +47,10 @@ function rememberJoinedEmail(email: string) {
 }
 
 export function WaitlistForm({ className }: { className?: string }) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState(DEFAULT_COUNTRY_ID);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
@@ -53,7 +69,26 @@ export function WaitlistForm({ className }: { className?: string }) {
     event.preventDefault();
     if (inFlight.current) return;
 
-    const normalized = normalizeEmail(inputRef.current?.value ?? email);
+    const form = event.currentTarget;
+    const normalizedName = normalizeName(
+      (form.elements.namedItem("name") as HTMLInputElement | null)?.value ?? name,
+    );
+    const normalized = normalizeEmail(
+      (form.elements.namedItem("email") as HTMLInputElement | null)?.value ?? email,
+    );
+    const selectedCountry =
+      (form.elements.namedItem("country") as HTMLSelectElement | null)?.value ??
+      country;
+    const normalizedPhone = combinePhone(
+      selectedCountry,
+      (form.elements.namedItem("phone") as HTMLInputElement | null)?.value ?? phone,
+    );
+    if (!isValidName(normalizedName)) {
+      setStatus("error");
+      setError("Please enter your name.");
+      inputRef.current?.focus();
+      return;
+    }
     if (!isValidEmail(normalized)) {
       setStatus("error");
       setError(
@@ -61,11 +96,19 @@ export function WaitlistForm({ className }: { className?: string }) {
           ? "Hmm, that email doesn't look quite right."
           : "Please enter your email address.",
       );
-      inputRef.current?.focus();
+      return;
+    }
+    if (!isValidPhone(normalizedPhone)) {
+      setStatus("error");
+      setError(
+        normalizedPhone
+          ? "Hmm, that phone number doesn't look quite right."
+          : "Please enter your phone number.",
+      );
       return;
     }
 
-    if (joined.current.has(normalized)) {
+    if (joined.current.has(normalized) || joined.current.has(normalizedPhone)) {
       setAlreadyJoined(true);
       setStatus("success");
       return;
@@ -80,7 +123,12 @@ export function WaitlistForm({ className }: { className?: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name: normalizedName,
           email: normalized,
+          country: selectedCountry,
+          phone:
+            (form.elements.namedItem("phone") as HTMLInputElement | null)?.value ??
+            phone,
           company: honeypotRef.current?.value ?? "",
         }),
       });
@@ -94,6 +142,7 @@ export function WaitlistForm({ className }: { className?: string }) {
       }
 
       joined.current.add(normalized);
+      joined.current.add(normalizedPhone);
       rememberJoinedEmail(normalized);
       setAlreadyJoined(Boolean(data.alreadyJoined));
       setStatus("success");
@@ -110,7 +159,10 @@ export function WaitlistForm({ className }: { className?: string }) {
   }
 
   function reset() {
+    setName("");
     setEmail("");
+    setPhone("");
+    setCountry(DEFAULT_COUNTRY_ID);
     setStatus("idle");
     setError(null);
     setAlreadyJoined(false);
@@ -153,7 +205,7 @@ export function WaitlistForm({ className }: { className?: string }) {
                 onClick={reset}
                 className="mt-2 rounded-md text-sm font-semibold text-cocoa-soft underline decoration-butter decoration-2 underline-offset-4 transition-colors hover:text-cocoa focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-butter/60"
               >
-                Add another email
+                Add someone else
               </button>
             </div>
           </motion.div>
@@ -171,15 +223,33 @@ export function WaitlistForm({ className }: { className?: string }) {
             <label
               id={labelId}
               htmlFor={WAITLIST_INPUT_ID}
-              className="mb-3 block text-center text-[15px] font-bold text-cocoa sm:pl-5 sm:text-left"
+              className="mb-3 block text-center text-[15px] font-bold text-cocoa"
             >
               Be among the first to cook with Nomi!
             </label>
 
-            <div className="flex flex-col gap-2.5 sm:flex-row">
+            <div className="flex flex-col gap-2.5">
               <input
                 ref={inputRef}
                 id={WAITLIST_INPUT_ID}
+                type="text"
+                name="name"
+                autoComplete="name"
+                placeholder="Your name"
+                value={name}
+                disabled={isLoading}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (status === "error") {
+                    setStatus("idle");
+                    setError(null);
+                  }
+                }}
+                aria-invalid={Boolean(showError)}
+                aria-describedby={showError ? errorId : undefined}
+                className={fieldClass(Boolean(showError))}
+              />
+              <input
                 type="email"
                 name="email"
                 inputMode="email"
@@ -196,14 +266,48 @@ export function WaitlistForm({ className }: { className?: string }) {
                 }}
                 aria-invalid={Boolean(showError)}
                 aria-describedby={showError ? errorId : undefined}
-                className={cn(
-                  "h-12 w-full min-w-0 shrink-0 rounded-full sm:flex-1 border-[1.5px] bg-white px-5 text-base text-cocoa outline-none transition",
-                  "placeholder:text-cocoa-soft/75 focus:ring-4 disabled:opacity-60",
-                  showError
-                    ? "border-[#d9776f] focus:ring-blush/50"
-                    : "border-cocoa/15 hover:border-cocoa/30 focus:border-cocoa/40 focus:ring-butter/45",
-                )}
+                className={fieldClass(Boolean(showError))}
               />
+              <div className="flex gap-2">
+                <select
+                  name="country"
+                  aria-label="Country code"
+                  autoComplete="tel-country-code"
+                  value={country}
+                  disabled={isLoading}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className={cn(
+                    fieldClass(Boolean(showError)),
+                    "w-[11.5rem] shrink-0 appearance-none bg-[length:12px] bg-[right_0.85rem_center] bg-no-repeat pr-8 sm:w-52",
+                    "bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5 6 6.5 11 1.5%27 fill=%27none%27 stroke=%27%2359392E%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E')]",
+                  )}
+                >
+                  {COUNTRIES.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      +{item.dial} {item.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="tel"
+                  name="phone"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  placeholder="Phone number"
+                  value={phone}
+                  disabled={isLoading}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (status === "error") {
+                      setStatus("idle");
+                      setError(null);
+                    }
+                  }}
+                  aria-invalid={Boolean(showError)}
+                  aria-describedby={showError ? errorId : undefined}
+                  className={cn(fieldClass(Boolean(showError)), "min-w-0 flex-1")}
+                />
+              </div>
 
               {/* Honeypot: hidden from people, tempting to bots. */}
               <input
@@ -223,7 +327,7 @@ export function WaitlistForm({ className }: { className?: string }) {
                 whileTap={isLoading ? undefined : { scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 22 }}
                 className={cn(
-                  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-butter px-6 font-display text-base font-semibold text-cocoa",
+                  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-butter px-6 font-display text-base font-semibold text-cocoa",
                   "transition-colors hover:bg-butter-deep outline-none focus-visible:ring-4 focus-visible:ring-cocoa/25",
                   "disabled:cursor-wait disabled:opacity-80",
                 )}
@@ -242,7 +346,7 @@ export function WaitlistForm({ className }: { className?: string }) {
               </motion.button>
             </div>
 
-            <div className="min-h-7 pt-2 sm:pl-5" aria-live="polite">
+            <div className="min-h-7 pt-2" aria-live="polite">
               <AnimatePresence>
                 {showError && (
                   <motion.p
@@ -250,7 +354,7 @@ export function WaitlistForm({ className }: { className?: string }) {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="text-center text-sm font-semibold text-[#b5524a] sm:text-left"
+                    className="text-center text-sm font-semibold text-[#b5524a]"
                   >
                     {error}
                   </motion.p>

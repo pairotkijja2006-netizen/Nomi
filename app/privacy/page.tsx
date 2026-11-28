@@ -11,15 +11,15 @@ export const metadata: Metadata = {
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
     title: "What we collect",
-    body: "When you join the waitlist, we collect the email address you enter and the date you signed up. That's it — we don't ask for your name, location, or anything else at this stage.",
+    body: "When you join the waitlist, we collect your name, email address, phone number, and the date you signed up. We use the phone number so Nomi can reach you by iMessage.",
   },
   {
     title: "How we use it",
-    body: "We use your email only to send you updates about Nomi, including your invitation when early access opens. We won't send spam, and every email we send will include a way to unsubscribe.",
+    body: "We use your name, email, and phone number only to tell you when your Nomi spot is ready, including by iMessage and email. We won't send spam, and you can ask us to stop at any time.",
   },
   {
     title: "Who we share it with",
-    body: "We never sell or rent your information. Your email is stored securely with the infrastructure providers we use to run this website, and only the Nomi team can access it.",
+    body: "We never sell or rent your information. Your details are stored securely with the infrastructure providers we use to run this website, and only the Nomi team can access them.",
   },
   {
     title: "How long we keep it",

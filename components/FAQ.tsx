@@ -35,10 +35,11 @@ const FAQS: { question: string; answer: React.ReactNode }[] = [
       "We're opening Nomi up to small groups of early testers first. Join the waitlist and we'll email you as soon as your spot is ready.",
   },
   {
-    question: "What will you do with my email?",
+    question: "What will you do with my information?",
     answer: (
       <>
-        We&apos;ll only use it to send you updates about Nomi and your invite.
+        We&apos;ll only use your name, email, and phone number to send you
+        updates about Nomi and your invite, including by iMessage.
         We never sell your information, and you can ask us to remove you at any
         time. Read our{" "}
         <Link
