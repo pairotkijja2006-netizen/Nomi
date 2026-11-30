@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { ProcessingState } from "./processing";
 
 export const ESSENTIAL_FIELDS = [
   "preferredName",
@@ -206,6 +207,9 @@ export type UserDoc = {
   sessions: CookingSession[];
   reminders: Reminder[];
   receiptHashes: string[];
+  pendingRecipe: { templateId: string; missing: string[] } | null;
+  cookNotice: { text: string } | null;
+  processing: ProcessingState | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -309,6 +313,9 @@ export function blankUser(senderId: string, now = new Date()): UserDoc {
     sessions: [],
     reminders: [],
     receiptHashes: [],
+    pendingRecipe: null,
+    cookNotice: null,
+    processing: null,
     createdAt: at,
     updatedAt: at,
   };
@@ -322,6 +329,9 @@ export function ensureUser(user: UserDoc): UserDoc {
   user.onboarding.completedFields ??= [];
   user.onboarding.skippedFields ??= [];
   user.onboarding.pendingConfirmations ??= [];
+  user.pendingRecipe ??= null;
+  user.cookNotice ??= null;
+  user.processing ??= null;
   return user;
 }
 

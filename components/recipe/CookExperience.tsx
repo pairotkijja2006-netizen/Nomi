@@ -538,7 +538,7 @@ export function CookExperience({ recipe, canDeduct, alreadyDeducted = false, sta
               {progress.deductError && <p className="mt-2 text-cocoa-soft">{progress.deductError}</p>}
             </div>
           )}
-          {progress.deducted && progress.deducted.length > 0 && <p>Updated: {progress.deducted.join(", ")}.</p>}
+          {progress.deducted && progress.deducted.length > 0 && <p>Updated: {progress.deducted.join(", ")}. Your fridge is saved, and I'll text you the new list.</p>}
           {progress.deducted && progress.deducted.length === 0 && <p>Your fridge is unchanged.</p>}
           <button className="rounded-full bg-butter px-5 py-4 text-lg font-bold" type="button" onClick={() => patch({ mode: "overview", stepIndex: 0 })}>View the recipe again</button>
         </section>

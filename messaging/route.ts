@@ -16,6 +16,7 @@ import {
 import { onboardingOpen } from "./onboarding";
 import type { Store } from "./store";
 import { executeTool, type ToolSession } from "./tools";
+import { tryRecipe } from "./recipe-fast";
 import { recordLocal } from "./usage";
 
 export type Route =
@@ -139,6 +140,13 @@ export async function localRoute(user: UserDoc, text: string, store: Store): Pro
   if (!onboardingOpen(user) && isFarewell(value)) {
     recordLocal("TEMPLATE_RESPONSE", "Sent a farewell.");
     return { route: "TEMPLATE_RESPONSE", reply: render(templates.farewell, { name: user.profile.preferredName ? `, ${user.profile.preferredName}` : "" }) };
+  }
+  if (!onboardingOpen(user)) {
+    const recipe = await tryRecipe(user, value, store);
+    if (recipe) {
+      recordLocal("RECIPE_GENERATION", "Filled a recipe template without a new model recipe.");
+      return { route: "RECIPE_GENERATION", reply: recipe };
+    }
   }
   if (isGreeting(value) && !onboardingOpen(user)) {
     const name = user.profile.preferredName ? ` ${user.profile.preferredName}` : "";

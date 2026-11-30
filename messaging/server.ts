@@ -1,7 +1,10 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
 import { handleMessage } from "./agent";
 import { getAttachment, sendMessage, startTyping, stopTyping, testConnection } from "./bluebubbles";
 import { recordConsent } from "./consent";
+import { templates } from "./conversationTemplates";
+import { isCancelRequest, isRecipeRequest } from "./recipe-library";
 import { startScheduler } from "./scheduler";
 import type { Store } from "./store";
 import { authorizedWebhook, parseWebhook } from "./webhook";
@@ -55,19 +58,58 @@ export async function acceptWebhook(store: Store, payload: unknown) {
     };
   }
 
+  if (isCancelRequest(incoming.text)) {
+    const cancelled = await store.cancelProcessing(incoming.senderId);
+    if (cancelled) {
+      await deliver(store, incoming.guid, incoming.chatGuid, templates.recipeCancelled);
+      return;
+    }
+  }
+
+  const requestId = randomUUID();
+  const recipeRequest = isRecipeRequest(incoming.text);
+  const lock = await store.acquireProcessing(incoming.senderId, { guid: incoming.guid, text: incoming.text, type: recipeRequest ? "recipe" : "message", requestId });
+  if (!lock.ok) {
+    if (lock.notify) await sendMessage({ chatGuid: incoming.chatGuid, text: templates.recipeBusy, tempGuid: `nomi-busy-${incoming.guid}` });
+    await store.markMessage(incoming.guid, "sent");
+    return;
+  }
+
+  let finished = false;
+  const started = Date.now();
+  const ack = setTimeout(() => {
+    if (finished || !recipeRequest) return;
+    void store.markProcessingAck(incoming.senderId, requestId).then((first) => {
+      if (!first || finished) return;
+      return sendMessage({ chatGuid: incoming.chatGuid, text: templates.recipeProcessing, tempGuid: `nomi-ack-${incoming.guid}` });
+    }).catch((error) => console.error("[nomi] processing note", error instanceof Error ? error.message : error));
+  }, 2_500);
   await startTyping(incoming.chatGuid);
   try {
     const reply = await handleMessage(store, incoming.senderId, { text: incoming.text, media });
+    finished = true;
+    clearTimeout(ack);
+    if (!(await store.ownsProcessing(incoming.senderId, requestId))) {
+      await store.markMessage(incoming.guid, "sent");
+      return;
+    }
     if (!reply) {
       await store.markMessage(incoming.guid, "sent");
       return;
     }
     await store.saveReply(incoming.guid, reply);
+    const sendStarted = Date.now();
     await deliver(store, incoming.guid, incoming.chatGuid, reply);
+    console.log(JSON.stringify({ event: "reply", recipe: recipeRequest, totalMs: Date.now() - started, sendMs: Date.now() - sendStarted, geminiCalls: recipeRequest && reply.includes("View Recipe:") ? 0 : undefined }));
   } catch (error) {
+    finished = true;
+    clearTimeout(ack);
     await store.markMessage(incoming.guid, "failed");
     console.error("[nomi] bluebubbles reply failed", error instanceof Error ? error.message : error);
   } finally {
+    finished = true;
+    clearTimeout(ack);
+    await store.releaseProcessing(incoming.senderId, requestId);
     await stopTyping(incoming.chatGuid).catch(() => undefined);
   }
 }

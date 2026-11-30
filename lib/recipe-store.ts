@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { templates } from "../messaging/conversationTemplates";
 import type { Recipe } from "../messaging/domain";
+import { render } from "../messaging/render";
 import { assessNeeds, sameFood, type PantryItem } from "./quantities";
 import { extractTimerSeconds, type PublicRecipe, type RecipeIngredient, recipeUrl } from "./recipe";
 
@@ -156,7 +158,25 @@ export async function getRecipeLink(token: string): Promise<RecipeLink | null> {
   }
 }
 
-type Stock = PantryItem & { status?: string };
+type Stock = PantryItem & { status?: string; expiresOn?: string | null };
+
+function fridgeLines(inventory: Stock[]): string {
+  const rows = inventory.filter((item) => item.status !== "consumed" && item.quantity !== 0);
+  if (rows.length === 0) return "Your fridge is empty.";
+  return rows.map((item) => {
+    const soon = item.expiresOn ? Date.parse(item.expiresOn) - Date.now() < 2 * 24 * 60 * 60 * 1000 : false;
+    return `${soon ? "Use soon: " : ""}${item.name}: ${item.quantity ?? "unknown"} ${item.unit ?? ""}${item.expiresOn ? ` until ${item.expiresOn}` : ""}`.trim();
+  }).join("\n");
+}
+
+function cookText(name: string | null, recipeName: string, consumed: string, inventory: Stock[]): string {
+  return render(templates.cookComplete, {
+    name: name || "friend",
+    recipeName,
+    consumedIngredients: consumed || "the ingredients in the recipe",
+    remainingInventory: fridgeLines(inventory),
+  });
+}
 
 async function loadStock(userId: string): Promise<Stock[]> {
   if (!storesRemotely()) {
@@ -188,10 +208,10 @@ export async function loadRecipePage(token: string): Promise<{ recipe: PublicRec
 export async function deductRecipeIngredients(
   token: string,
   uses: { name: string; quantity: number | null; unit: string | null }[],
-): Promise<{ ok: true; changed: string[]; already?: boolean } | { ok: false; error: string }> {
+): Promise<{ ok: true; changed: string[]; already?: boolean; queued?: boolean } | { ok: false; error: string }> {
   const link = await getRecipeLink(token);
   if (!link) return { ok: false, error: "This recipe link does not work anymore." };
-  if (link.deductedAt) return { ok: true, changed: [], already: true };
+  if (link.deductedAt) return { ok: true, changed: [], already: true, queued: false };
   const changed: string[] = [];
   const apply = (inventory: (Stock & { updatedAt?: string })[]) => {
     for (const used of uses) {
@@ -212,10 +232,13 @@ export async function deductRecipeIngredients(
       const store = JSON.parse(fs.readFileSync(file, "utf8")) as { users?: Record<string, { inventory?: Stock[] }> };
       const user = store.users?.[link.userId];
       if (!user) return { ok: false, error: "I could not find the fridge for this recipe." };
-      apply(user.inventory ?? []);
+      const record = user as { inventory?: Stock[]; profile?: { preferredName?: string | null }; cookNotice?: { text: string } | null };
+      apply(record.inventory ?? []);
+      const consumed = uses.filter((item) => item.quantity && item.quantity > 0).map((item) => `${item.name}: ${item.quantity} ${item.unit ?? ""}`.trim()).join("\n");
+      record.cookNotice = { text: cookText(record.profile?.preferredName ?? null, link.recipe.title, consumed, record.inventory ?? []) };
       fs.writeFileSync(file, JSON.stringify(store));
       writeFileLink({ ...link, deductedAt: stamp });
-      return { ok: true, changed };
+      return { ok: true, changed, queued: true };
     }
     const db = await firestore();
     const userRef = db.collection("users").doc(link.userId);
@@ -228,12 +251,15 @@ export async function deductRecipeIngredients(
         return;
       }
       const userSnap = await tx.get(userRef);
-      const inventory = (userSnap.data()?.inventory ?? []) as Stock[];
+      const data = userSnap.data() ?? {};
+      const inventory = (data.inventory ?? []) as Stock[];
       apply(inventory);
-      tx.set(userRef, { inventory, updatedAt: stamp }, { merge: true });
+      const consumed = uses.filter((item) => item.quantity && item.quantity > 0).map((item) => `${item.name}: ${item.quantity} ${item.unit ?? ""}`.trim()).join("\n");
+      const name = (data.profile as { preferredName?: string | null } | undefined)?.preferredName ?? null;
+      tx.set(userRef, { inventory, cookNotice: { text: cookText(name, link.recipe.title, consumed, inventory) }, updatedAt: stamp }, { merge: true });
       tx.set(linkRef, { deductedAt: stamp }, { merge: true });
     });
-    return { ok: true, changed: already ? [] : changed, already };
+    return { ok: true, changed: already ? [] : changed, already, queued: !already };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "I could not update the fridge." };
   }

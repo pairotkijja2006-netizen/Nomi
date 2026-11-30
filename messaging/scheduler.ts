@@ -98,11 +98,29 @@ export async function runScheduler(store: Store, sender: Sender, now = new Date(
   }
 }
 
+export async function deliverCookNotices(store: Store, sender: Sender) {
+  const users = await store.listUsers();
+  for (const user of users) {
+    if (!user.cookNotice?.text) continue;
+    try {
+      await sender.send(user.senderId, user.cookNotice.text);
+      user.cookNotice = null;
+      await store.save(user);
+    } catch (error) {
+      console.error("[nomi] cook notice was not delivered", error instanceof Error ? error.message : error);
+    }
+  }
+}
+
 export function startScheduler(store: Store, sender: Sender) {
   const interval = Number(process.env.NOMI_SCHEDULER_MS || 300_000);
   const tick = () => {
     void runScheduler(store, sender).catch((error) => console.error("[nomi] scheduler", error));
   };
   const timer = setInterval(tick, Number.isFinite(interval) && interval >= 10_000 ? interval : 300_000);
+  const notices = setInterval(() => {
+    void deliverCookNotices(store, sender).catch((error) => console.error("[nomi] cook notice", error));
+  }, 15_000);
+  notices.unref?.();
   timer.unref?.();
 }

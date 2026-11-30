@@ -62,6 +62,36 @@ Reply yes to save them, or no to toss the read.`,
   cookingStep: "Step {{stepNumber}} of {{totalSteps}}: {{step}}",
   cookingDoneAsk: "Chef {{name}}, you did it! 🎉 How much of each ingredient did you end up using?",
   cookingNone: "We're not in the middle of a recipe. Tell me what you want to cook and I'll start one.",
+  recipeProcessing: "Give me a sec! I'm preparing your recipe 🍳",
+  recipeBusy: "Sorry! I'm still thinking about your first message. Let me finish, then send me your next request! 💛",
+  recipeCompleted: `Yay! I've prepared your {{recipeName}}!
+
+⏱️ {{totalCookingTime}} minutes
+🍽️ {{servings}} serving(s)
+🥕 {{ingredientSummary}}
+
+View Recipe:
+{{viewRecipeUrl}}
+
+Guided Cooking:
+{{guidedCookingUrl}}
+
+Happy cooking! 💛`,
+  recipeMissing: "I can help you make {{recipeName}}! Do you have {{missingIngredients}}? I couldn't find them in your fridge.",
+  recipeFailed: "Oops! Something went wrong while preparing your recipe. Could you try asking me again?",
+  recipeCancelled: "All good! I've cancelled that recipe.",
+  recipeFridgeEmpty: "Your fridge is empty on my side. Send a receipt or tell me what you have, and I'll update the list.",
+  cookComplete: `Yayyy! Chef {{name}}, you did it! 🎉
+
+I hope you enjoyed your {{recipeName}}!
+
+Here's what you used:
+{{consumedIngredients}}
+
+🧊 Your updated fridge:
+{{remainingInventory}}
+
+I've updated everything for you. Happy cooking! 💛`,
 } as const;
 
 export type QuestionId = keyof typeof templates.onboarding;

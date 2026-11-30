@@ -11,6 +11,9 @@ import { shouldReply } from "./inbound";
 import { reminderDecision } from "./scheduler";
 import { openFileStore } from "./store";
 import { assessNeeds } from "../lib/quantities";
+import { idleProcessing, lockDecision, shouldSendRecipeAck } from "./processing";
+import { matchTemplate } from "./recipe-library";
+import { tryRecipe } from "./recipe-fast";
 import { extractTimerSeconds, formatQuantity, parseVoiceCommand, scaleQuantity } from "../lib/recipe";
 import { deductRecipeIngredients } from "../lib/recipe-store";
 import { executeTool, mealPlanError, stageReceipt } from "./tools";
@@ -193,6 +196,28 @@ async function main() {
   assert(reloaded.inventory.find((item) => item.name === "chicken")?.quantity === 150, "the remaining chicken was wrong");
   const untouched = await store.getOrCreate("+12365550199");
   assert(untouched.inventory.length === 0, "another user's fridge changed");
+  process.env.NOMI_PUBLIC_URL = "https://nomi-liard-alpha.vercel.app";
+  assert(matchTemplate("beef wellington") === null, "an unrelated dish matched a template");
+  assert(matchTemplate("Can you make me a yogurt bowl?")?.id === "yogurt-bowl", "the yogurt bowl template was missed");
+  const toast = await tryRecipe(alex, "make toast", store);
+  assert(toast?.includes("bread"), "toast assumed bread that is not in the fridge");
+  await executeTool("addIngredients", { items: [{ name: "yogurt", quantity: 500, unit: "g" }] }, { user: alex, deleted: false }, store);
+  const firstBowl = await tryRecipe(alex, "make me a yogurt bowl", store);
+  const secondBowl = await tryRecipe(alex, "give me the yogurt bowl recipe", store);
+  assert(firstBowl?.includes("View Recipe:") && firstBowl.includes("Guided Cooking:"), "the template did not return both links");
+  assert(secondBowl === firstBowl, "the same yogurt bowl was generated twice");
+  assert(alex.recipes.filter((recipe) => recipe.title === "Yogurt bowl").length === 1, "a duplicate yogurt bowl was saved");
+  const now = Date.now();
+  const acquired = lockDecision(null, now, { guid: "g1", text: "yogurt bowl", type: "recipe", requestId: "r1" });
+  const busy = acquired.action === "acquire" ? lockDecision(acquired.state, now, { guid: "g2", text: "again", type: "recipe", requestId: "r2" }) : null;
+  const repeatBusy = busy && busy.action === "busy" ? lockDecision(busy.state, now, { guid: "g3", text: "again", type: "recipe", requestId: "r3" }) : null;
+  assert(busy?.action === "busy" && busy.notify, "a second recipe was allowed to start");
+  assert(repeatBusy?.action === "busy" && repeatBusy.notify === false, "the busy note would be sent twice");
+  const otherUser = lockDecision(idleProcessing(), now, { guid: "g4", text: "fried rice", type: "recipe", requestId: "r4" });
+  assert(otherUser.action === "acquire", "another user's recipe was blocked");
+  assert(shouldSendRecipeAck(2_500, false, true, false), "a slow recipe did not get one processing note");
+  assert(!shouldSendRecipeAck(500, false, true, false), "a fast recipe would send a processing note");
+  assert(!shouldSendRecipeAck(3_000, true, true, false), "a finished recipe would still send a processing note");
 
   console.log("self-check ok");
 }
