@@ -24,6 +24,26 @@ function storesRemotely(): boolean {
   return !process.env.NOMI_DATA_DIR && Boolean(process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_PATH);
 }
 
+function serviceAccount(): Record<string, unknown> | null {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
+  if (!raw) return null;
+  let text = raw;
+  if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) text = text.slice(1, -1);
+  const attempts = [text, text.replace(/\\"/g, '"').replace(/\\\\/g, "\\")];
+  for (const attempt of attempts) {
+    try {
+      return JSON.parse(attempt) as Record<string, unknown>;
+    } catch {
+      try {
+        return JSON.parse(attempt.replace(/\r?\n/g, "\\n")) as Record<string, unknown>;
+      } catch {
+        // Try the next form of the same value.
+      }
+    }
+  }
+  throw new Error("The Firebase login on the website could not be read.");
+}
+
 function readFileLinks(): Record<string, RecipeLink> {
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath(), "utf8")) as { links?: Record<string, RecipeLink> };
@@ -44,9 +64,8 @@ async function firestore() {
   const { cert, getApps, initializeApp } = await import("firebase-admin/app");
   const { getFirestore } = await import("firebase-admin/firestore");
   if (!getApps().length) {
-    const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-    const file = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-    const credential = raw ? cert(JSON.parse(raw) as Parameters<typeof cert>[0]) : cert(file as string);
+    const parsed = serviceAccount();
+    const credential = parsed ? cert(parsed as Parameters<typeof cert>[0]) : cert(process.env.FIREBASE_SERVICE_ACCOUNT_PATH as string);
     initializeApp({ credential });
   }
   return getFirestore();
@@ -110,10 +129,12 @@ export async function getRecipeLink(token: string): Promise<RecipeLink | null> {
       const snap = await db.collection("recipeLinks").doc(token).get();
       return snap.exists ? (snap.data() as RecipeLink) : null;
     }
+    if (process.env.VERCEL) throw new Error("Firebase is not configured on the website.");
     return readFileLinks()[token] ?? null;
   } catch (error) {
+    if (error instanceof Error && /Firebase|could not be read/.test(error.message)) throw error;
     console.error("[nomi] recipe lookup", error instanceof Error ? error.message : error);
-    return null;
+    throw new Error(error instanceof Error ? error.message : "The recipe database could not be reached.");
   }
 }
 
