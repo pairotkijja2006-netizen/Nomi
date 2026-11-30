@@ -12,8 +12,9 @@ import {
   isStopReminders,
   isThanks,
   isYes,
+  isReceiptApproval,
 } from "./parse";
-import { onboardingOpen } from "./onboarding";
+import { continueOnboarding, onboardingOpen } from "./onboarding";
 import type { Store } from "./store";
 import { executeTool, type ToolSession } from "./tools";
 import { tryRecipe } from "./recipe-fast";
@@ -103,15 +104,16 @@ export async function localRoute(user: UserDoc, text: string, store: Store): Pro
       return { route: "RECEIPT_SCAN", reply: updated };
     }
   }
-  if (user.pendingReceipt && isYes(value) && user.onboarding.questionId !== "consent" && user.onboarding.questionId !== "notificationConsent") {
-    const tool = { user, deleted: false };
-    const saved = await executeTool("confirmPendingReceipt", {}, tool, store);
+  if (user.pendingReceipt && isReceiptApproval(value)) {
+    const saved = await executeTool("confirmPendingReceipt", {}, { user, deleted: false }, store);
     if (!saved.ok) return null;
     const count = Array.isArray(saved.items) ? saved.items.length : 0;
     recordLocal("RECEIPT_SCAN", "Saved a confirmed receipt.");
-    return { route: "RECEIPT_SCAN", reply: render(templates.receiptSaved, { itemCount: count }) };
+    const next = continueOnboarding(user);
+    const reply = render(templates.receiptSaved, { itemCount: count });
+    return { route: "RECEIPT_SCAN", reply: next ? `${reply}\n\n${next}` : reply };
   }
-  if (user.pendingReceipt && isNo(value) && user.onboarding.questionId !== "consent" && user.onboarding.questionId !== "notificationConsent") {
+  if (user.pendingReceipt && isNo(value)) {
     const discarded = await executeTool("discardPendingReceipt", {}, { user, deleted: false }, store);
     if (!discarded.ok) return null;
     recordLocal("RECEIPT_SCAN", "Discarded a receipt.");

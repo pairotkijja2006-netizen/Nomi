@@ -1,7 +1,7 @@
 import { applyMemoryUpdates, type MemoryUpdate, type UserDoc } from "./domain";
 import type { QuestionId } from "./conversationTemplates";
 
-const YES = /^(y|yes|yeah|yep|yup|sure|ok|okay|please do)[.!]*$/i;
+const YES = /^(y|yes|yeah|yep|yup|sure|ok|okay|please do|go ahead|sure go ahead|yes please|yeah sure|sounds good|let'?s go)[.!]*$/i;
 const NO = /^(n|no|nope|nah)[.!]*$/i;
 const SKIP = /^(skip|pass|rather not|prefer not to say)[.!]*$/i;
 const PAUSE = /^(later|not now|pause|hold on)[.!]*$/i;
@@ -10,6 +10,12 @@ const RESUME = /^(continue|resume|let's continue|lets continue)[.!]*$/i;
 export function plain(text: string): boolean {
   const words = text.trim().split(/\s+/);
   return words.length <= 6 && !/\b(but|and|also|except|sometimes|usually)\b/i.test(text);
+}
+
+export function isReceiptApproval(text: string): boolean {
+  const value = text.trim().toLowerCase().replace(/[.!]+$/g, "");
+  if (isYes(value)) return true;
+  return /^(correct|that's right|thats right|looks good|looks right|all good|save|save them|save it|save everything|these are correct|these are the correct dates|these are the correct expiry dates|the dates are correct|the expiry dates are correct|dates are correct)$/.test(value);
 }
 
 export function isYes(text: string): boolean {
@@ -91,6 +97,22 @@ const GOALS: Record<string, string[]> = {
 
 export function localAnswer(question: QuestionId, text: string): MemoryUpdate[] | "skip" | "pause" | "decline" | null {
   const value = text.trim();
+  if (question === "equipment") {
+    const text = value.toLowerCase().replace(/airfryer/g, "air fryer");
+    const kit = ["stove", "oven", "microwave", "blender", "toaster", "rice cooker", "air fryer"];
+    const excluded = text.match(/\b(?:except|but|without|no)\b\s+(?:an |a )?([a-z ]+?)$/i)?.[1]?.trim() ?? "";
+    if (/\b(everything|all of them|all)\b/.test(text) || /\bno air fryer\b/.test(text)) {
+      const kept = kit.filter((item) => !excluded || (!excluded.includes(item) && !item.includes(excluded.replace(/s$/, ""))));
+      return [{ field: "equipment", value: kept.length ? kept : kit.filter((item) => item !== "air fryer"), operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "equipment" }];
+    }
+  }
+  if (question === "cookingDuration") {
+    if (/\b15\b/.test(value)) return [{ field: "preferredCookingMinutes", value: 15, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
+    if (/\b45\b/.test(value)) return [{ field: "preferredCookingMinutes", value: 45, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
+    if (/\b30\b/.test(value) && /\bhour\b/i.test(value)) return [{ field: "preferredCookingMinutes", value: 45, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
+    if (/\bhour\b/i.test(value)) return [{ field: "preferredCookingMinutes", value: 60, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
+    if (/\b30\b/.test(value)) return [{ field: "preferredCookingMinutes", value: 30, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
+  }
   if (isSkip(value)) return "skip";
   if (isPause(value)) return "pause";
   if (!plain(value) && question !== "timezone") return null;
@@ -100,7 +122,7 @@ export function localAnswer(question: QuestionId, text: string): MemoryUpdate[] 
     return [{ field: "preferredName", value, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "name" }];
   }
   if (question === "householdSize") {
-    if (/^(just me|myself|only me|for myself|me)$/i.test(value)) {
+    if (/^(just me|myself|only me|for myself|me|only myself|just myself|only for myself|just for myself|for me|just for me)$/i.test(value)) {
       return [{ field: "householdSize", value: 1, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "solo" }];
     }
     if (/^\d+$/.test(value)) {
@@ -128,12 +150,7 @@ export function localAnswer(question: QuestionId, text: string): MemoryUpdate[] 
     if (/^(chef|master chef|advanced)$/i.test(value)) return [{ field: "skillLevel", value: "advanced", operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "skill" }];
     return null;
   }
-  if (question === "cookingDuration") {
-    if (/^15$|^15 minutes?$/i.test(value)) return [{ field: "preferredCookingMinutes", value: 15, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
-    if (/^30$|^30 minutes?$/i.test(value)) return [{ field: "preferredCookingMinutes", value: 30, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
-    if (/^longer$|^an hour$|^60$/i.test(value)) return [{ field: "preferredCookingMinutes", value: 60, operation: "UPDATE", duration: "persistent", confidence: 1, evidence: "time" }];
-    return null;
-  }
+  if (question === "cookingDuration") return null;
   if (question === "goals") {
     const goals = GOALS[value] ?? (/^all( of the above)?$/i.test(value) ? GOALS["5"] : null);
     if (!goals) return null;

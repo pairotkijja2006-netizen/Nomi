@@ -272,11 +272,11 @@ export async function handleOnboarding(user: UserDoc, text: string, store: Store
   } catch (error) {
     console.error("[nomi] extract", error);
     recordRoute("ONBOARDING", "Extraction failed.");
-    return render(templates.clarify, { question: questionText(user, current) });
+    return templates.clarify;
   }
   if (!extracted || extracted.intent === "unclear" || extracted.needsClarification) {
-    recordRoute("ONBOARDING", "Asked the same question again.");
-    return render(templates.clarify, { question: questionText(user, current) });
+    recordRoute("ONBOARDING", "Asked for a short answer without repeating the question.");
+    return templates.clarify;
   }
   if (extracted.intent === "skip") {
     if (!user.onboarding.skippedFields.includes(current)) user.onboarding.skippedFields.push(current);
@@ -297,7 +297,7 @@ export async function handleOnboarding(user: UserDoc, text: string, store: Store
     const applied = saveUpdates(user, asUpdates(extracted));
     if (applied.length === 0 && extracted.intent === "answer") {
       recordRoute("ONBOARDING", "Nothing reliable was extracted.");
-      return render(templates.clarify, { question: questionText(user, current) });
+      return templates.clarify;
     }
     mark(user, current);
     for (const field of applied) {
@@ -311,6 +311,11 @@ export async function handleOnboarding(user: UserDoc, text: string, store: Store
   await store.save(user);
   recordRoute("ONBOARDING", "Complex answer extracted.");
   return reply;
+}
+
+export function continueOnboarding(user: UserDoc): string | null {
+  if (user.onboarding.status === "completed" || user.onboarding.status === "declined") return null;
+  return advance(user);
 }
 
 export function onboardingOpen(user: UserDoc): boolean {

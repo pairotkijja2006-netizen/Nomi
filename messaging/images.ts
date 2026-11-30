@@ -86,7 +86,7 @@ export async function recognizeFood(user: UserDoc, media: MediaPart, hash: strin
       purchasedOn: null,
       category: parsed.kind ?? null,
       storage: parsed.kind === "pantry" ? "pantry" : "fridge",
-      needsConfirmation: item.uncertain === true || item.quantity == null || item.dateLabel == null,
+      needsConfirmation: item.uncertain === true,
       confidence: item.uncertain ? 0.55 : 0.9,
       estimatedShelfDays: typeof item.shelfDays === "number" ? item.shelfDays : null,
       dateLabel: item.dateLabel ?? null,
