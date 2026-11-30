@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const instant = false;
+
 export default async function RecipePage({ params, searchParams }: Props) {
   const { token } = await params;
   const { mode } = await searchParams;
