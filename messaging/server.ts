@@ -78,7 +78,7 @@ export async function acceptWebhook(store: Store, payload: unknown) {
   let finished = false;
   const started = Date.now();
   const ack = setTimeout(() => {
-    if (finished || !recipeRequest) return;
+    if (finished) return;
     void store.markProcessingAck(incoming.senderId, requestId).then((first) => {
       if (!first || finished) return;
       return sendMessage({ chatGuid: incoming.chatGuid, text: templates.recipeProcessing, tempGuid: `nomi-ack-${incoming.guid}` });

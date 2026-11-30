@@ -62,7 +62,7 @@ Reply yes to save them, or no to toss the read.`,
   cookingStep: "Step {{stepNumber}} of {{totalSteps}}: {{step}}",
   cookingDoneAsk: "Chef {{name}}, you did it! 🎉 How much of each ingredient did you end up using?",
   cookingNone: "We're not in the middle of a recipe. Tell me what you want to cook and I'll start one.",
-  recipeProcessing: "Give me a sec! I'm preparing your recipe 🍳",
+  recipeProcessing: "Give me a moment to think of the response.",
   recipeBusy: "Sorry! I'm still thinking about your first message. Let me finish, then send me your next request! 💛",
   recipeCompleted: `Yay! I've prepared your {{recipeName}}!
 

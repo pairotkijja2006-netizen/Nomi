@@ -82,6 +82,6 @@ export function lockDecision(
   };
 }
 
-export function shouldSendRecipeAck(elapsedMs: number, finished: boolean, recipeRequest: boolean, ackSent: boolean): boolean {
-  return recipeRequest && !finished && !ackSent && elapsedMs >= RECIPE_ACK_MS;
+export function shouldSendThinkingAck(elapsedMs: number, finished: boolean, ackSent: boolean): boolean {
+  return !finished && !ackSent && elapsedMs >= RECIPE_ACK_MS;
 }

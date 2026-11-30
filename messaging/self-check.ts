@@ -11,7 +11,7 @@ import { shouldReply } from "./inbound";
 import { reminderDecision } from "./scheduler";
 import { openFileStore } from "./store";
 import { assessNeeds } from "../lib/quantities";
-import { idleProcessing, lockDecision, shouldSendRecipeAck } from "./processing";
+import { idleProcessing, lockDecision, shouldSendThinkingAck } from "./processing";
 import { matchTemplate } from "./recipe-library";
 import { finalizeRecipeReply, tryRecipe } from "./recipe-fast";
 import { extractTimerSeconds, formatQuantity, parseVoiceCommand, scaleQuantity } from "../lib/recipe";
@@ -222,9 +222,9 @@ async function main() {
   assert(repeatBusy?.action === "busy" && repeatBusy.notify === false, "the busy note would be sent twice");
   const otherUser = lockDecision(idleProcessing(), now, { guid: "g4", text: "fried rice", type: "recipe", requestId: "r4" });
   assert(otherUser.action === "acquire", "another user's recipe was blocked");
-  assert(shouldSendRecipeAck(2_500, false, true, false), "a slow recipe did not get one processing note");
-  assert(!shouldSendRecipeAck(500, false, true, false), "a fast recipe would send a processing note");
-  assert(!shouldSendRecipeAck(3_000, true, true, false), "a finished recipe would still send a processing note");
+  assert(shouldSendThinkingAck(2_500, false, false), "a slow reply did not get one processing note");
+  assert(!shouldSendThinkingAck(500, false, false), "a fast reply would send a processing note");
+  assert(!shouldSendThinkingAck(3_000, true, false), "a finished reply would still send a processing note");
 
   console.log("self-check ok");
 }
