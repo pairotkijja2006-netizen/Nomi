@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# consented iMessage senders
+/data
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

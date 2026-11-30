@@ -37,6 +37,24 @@ service cloud.firestore {
         && request.resource.data.email.size() <= 254;
     }
 
+    // Nomi's iMessage memory is written by the server with a service account.
+    // The public website cannot read or write these profiles.
+    match /nomiUsers/{userId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
+    match /processedMessages/{messageId} {
+      allow read, write: if false;
+    }
+
+    match /recipeLinks/{token} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

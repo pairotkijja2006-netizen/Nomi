@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
     title: "What we collect",
-    body: "When you join the waitlist, we collect your name, email address, phone number, and the date you signed up. We use the phone number so Nomi can reach you by iMessage.",
+    body: "When you join the waitlist, we collect your name, email address, phone number, and the date you signed up. We use the phone number so Nomi can reach you by iMessage. If you text Nomi, we also store the preferences, groceries, recipes, and reminders you share in that conversation so she can remember them.",
   },
   {
     title: "How we use it",
