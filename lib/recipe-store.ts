@@ -24,18 +24,36 @@ function storesRemotely(): boolean {
   return !process.env.NOMI_DATA_DIR && Boolean(process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_PATH);
 }
 
+function restoreNewlines(value: string): string {
+  return value.replace(/\\n/g, "\n").replace(/\\r/g, "");
+}
+
+function normalizePrivateKey(value: string): string {
+  let pem = restoreNewlines(value).trim();
+  if ((pem.startsWith('"') && pem.endsWith('"')) || (pem.startsWith("'") && pem.endsWith("'"))) pem = restoreNewlines(pem.slice(1, -1)).trim();
+  const match = pem.match(/-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/);
+  if (!match) return pem;
+  const body = match[2].replace(/[^A-Za-z0-9+/=]/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN ${match[1]}-----\n${lines.join("\n")}\n-----END ${match[1]}-----\n`;
+}
+
 function serviceAccount(): Record<string, unknown> | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
   if (!raw) return null;
   let text = raw;
   if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) text = text.slice(1, -1);
-  const attempts = [text, text.replace(/\\"/g, '"').replace(/\\\\/g, "\\")];
+  const attempts = [text, restoreNewlines(text), text.replace(/\\"/g, '"').replace(/\\\\/g, "\\")];
   for (const attempt of attempts) {
     try {
-      return JSON.parse(attempt) as Record<string, unknown>;
+      const parsed = JSON.parse(attempt) as Record<string, unknown>;
+      if (typeof parsed.private_key === "string") parsed.private_key = normalizePrivateKey(parsed.private_key);
+      return parsed;
     } catch {
       try {
-        return JSON.parse(attempt.replace(/\r?\n/g, "\\n")) as Record<string, unknown>;
+        const parsed = JSON.parse(attempt.replace(/\r?\n/g, "\\n")) as Record<string, unknown>;
+        if (typeof parsed.private_key === "string") parsed.private_key = normalizePrivateKey(parsed.private_key);
+        return parsed;
       } catch {
         // Try the next form of the same value.
       }
