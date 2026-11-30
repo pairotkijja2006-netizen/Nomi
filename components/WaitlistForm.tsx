@@ -278,12 +278,11 @@ export function WaitlistForm({ className }: { className?: string }) {
                     const dial = COUNTRIES.find((item) => item.id === next)?.dial ?? "1";
                     setPhone((current) => formatNationalNumber(dial, current));
                   }}
-                  className="h-full w-[6.5rem] shrink-0 appearance-none bg-transparent bg-[length:10px] bg-[right_0.4rem_center] bg-no-repeat pl-4 pr-5 text-base font-bold text-cocoa outline-none disabled:opacity-60 bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5 6 6.5 11 1.5%27 fill=%27none%27 stroke=%27%2359392E%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E')]"
+                  className="h-full w-[9.5rem] shrink-0 appearance-none bg-transparent bg-[length:10px] bg-[right_0.4rem_center] bg-no-repeat pl-3 pr-5 text-sm font-bold text-cocoa outline-none disabled:opacity-60 bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5 6 6.5 11 1.5%27 fill=%27none%27 stroke=%27%2359392E%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E')]"
                 >
                   {COUNTRIES.map((item) => (
                     <option key={item.id} value={item.id}>
-                      +{item.dial}
-                      {item.dial === "1" ? ` ${item.id}` : ""}
+                      +{item.dial} {item.name}
                     </option>
                   ))}
                 </select>
