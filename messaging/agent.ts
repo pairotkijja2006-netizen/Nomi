@@ -6,6 +6,7 @@ import { NOMI_SYSTEM_PROMPT } from "./prompts/system";
 import { recognizeFood } from "./images";
 import { receiptHash } from "./receipts";
 import { handleOnboarding, onboardingOpen } from "./onboarding";
+import { finalizeRecipeReply } from "./recipe-fast";
 import { localRoute } from "./route";
 import type { Store } from "./store";
 import { executeTool, TOOL_DECLARATIONS, type ToolSession } from "./tools";
@@ -166,6 +167,7 @@ async function replyTo(store: Store, senderId: string, inbound: Inbound): Promis
   ];
 
   const session: ToolSession = { user, deleted: false };
+  const beforeRecipes = new Set(user.recipes.map((recipe) => recipe.id));
   let reply = "";
   setFeature("general");
   recordRoute("GENERAL_AI_CONVERSATION", "Sent the message to the main agent.");
@@ -176,7 +178,7 @@ async function replyTo(store: Store, senderId: string, inbound: Inbound): Promis
       tools: TOOL_DECLARATIONS,
       execute: async (name, args) => executeTool(name, args, session, store),
     });
-    reply = result.text || fallback(result.toolsUsed);
+    reply = await finalizeRecipeReply(user, result.text || fallback(result.toolsUsed), beforeRecipes);
   } catch (error) {
     console.error("[nomi] gemini", error);
     if (error instanceof ModelError) return templates.error;

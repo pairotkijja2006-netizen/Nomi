@@ -1,3 +1,4 @@
+import { getRecipeLink } from "../lib/recipe-store";
 import { assessNeeds } from "../lib/quantities";
 import { recipeUrl } from "../lib/recipe";
 import { templates } from "./conversationTemplates";
@@ -71,6 +72,26 @@ async function publish(user: UserDoc, template: RecipeTemplate, store: Store, op
   const cook = typeof result.cookUrl === "string" ? result.cookUrl : "";
   if (!view || !cook) return templates.recipeFailed;
   return completed(template, view, cook, []);
+}
+
+export async function finalizeRecipeReply(user: UserDoc, reply: string, beforeIds: Set<string>): Promise<string> {
+  const created = [...user.recipes].reverse().find((recipe) => !beforeIds.has(recipe.id) && recipe.shareToken);
+  if (created?.shareToken) {
+    const stored = await getRecipeLink(created.shareToken);
+    const view = recipeUrl(created.shareToken, "view");
+    const cook = recipeUrl(created.shareToken, "cook");
+    if (!stored || stored.recipe.steps.length === 0 || !view || !cook) return templates.recipeFailed;
+    return render(templates.recipeCompleted, {
+      recipeName: created.title,
+      totalCookingTime: created.minutes ?? (created.prepMinutes ?? 0) + (created.cookMinutes ?? 0),
+      servings: created.servings ?? 1,
+      ingredientSummary: created.ingredients.map((item) => `${item.quantity ?? ""} ${item.unit ?? ""} ${item.name}`.trim()).join(", "),
+      viewRecipeUrl: view,
+      guidedCookingUrl: cook,
+    });
+  }
+  if (/\/r\/[A-Za-z0-9_-]+/.test(reply)) return templates.recipeFailed;
+  return reply;
 }
 
 export async function tryRecipe(user: UserDoc, text: string, store: Store): Promise<string | null> {

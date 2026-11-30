@@ -127,12 +127,20 @@ export function toPublicRecipe(recipe: Recipe, usesInventory: boolean): PublicRe
 
 export async function publishRecipeLink(link: RecipeLink): Promise<string | null> {
   link.recipe.token = link.token;
+  if (!link.recipe.title || link.recipe.steps.length === 0) return null;
+  const saved = JSON.parse(JSON.stringify(link)) as RecipeLink;
   try {
     if (storesRemotely()) {
       const db = await firestore();
-      await db.collection("recipeLinks").doc(link.token).set(link);
+      const ref = db.collection("recipeLinks").doc(link.token);
+      await ref.set(saved);
+      const written = await ref.get();
+      const steps = (written.data()?.recipe as { steps?: unknown[] } | undefined)?.steps?.length ?? 0;
+      if (!written.exists || steps === 0) return null;
     } else {
-      writeFileLink(link);
+      writeFileLink(saved);
+      const written = readFileLinks()[link.token];
+      if (!written || written.recipe.steps.length === 0) return null;
     }
     return recipeUrl(link.token, "view");
   } catch (error) {

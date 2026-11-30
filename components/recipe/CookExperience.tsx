@@ -62,7 +62,7 @@ function readProgress(key: string, fallback: Progress, startMode?: Mode): Progre
   if (typeof window === "undefined") return base;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null") as Partial<Progress> | null;
-    const next = saved ? { ...base, ...saved, mode: startMode ?? saved.mode ?? base.mode, now: Date.now() } : base;
+    const next = saved ? { ...base, ...saved, voice: false, voiceState: "off" as const, mode: startMode ?? saved.mode ?? base.mode, now: Date.now() } : base;
     cache.set(key, next);
     return next;
   } catch {
@@ -113,16 +113,17 @@ type NomiSpeech = {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
-  onresult: ((event: { results: { length: number; [index: number]: { [index: number]: { transcript: string } } } }) => void) | null;
+  onresult: ((event: { results: { length: number; [index: number]: { isFinal?: boolean; [index: number]: { transcript: string } } } }) => void) | null;
   onstart: (() => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
   start: () => void;
   stop: () => void;
 };
 
 const speakingNow = { current: false };
 const lastSpoken = { current: "" };
+const microphoneWanted = { current: false };
 
 type CookContext = {
   key: string;
@@ -316,47 +317,113 @@ export function CookExperience({ recipe, canDeduct, alreadyDeducted = false, sta
   }, [progress.mode]);
 
   useEffect(() => {
-    if (progress.mode !== "guided" || !progress.narration || !step) return;
-    const utterance = new SpeechSynthesisUtterance(`Step ${progress.stepIndex + 1}. ${step.instruction}`);
+    if (progress.mode !== "guided" || !progress.narration || !step || !window.speechSynthesis) return;
+    const spoken = `Step ${progress.stepIndex + 1}. ${step.instruction}`;
+    lastSpoken.current = spoken.toLowerCase();
+    speakingNow.current = true;
+    const utterance = new SpeechSynthesisUtterance(spoken);
     utterance.lang = "en-US";
-    utterance.onstart = () => writeProgress(storageKey, { ...readProgress(storageKey, fallback), voiceState: "speaking" });
-    utterance.onend = () => writeProgress(storageKey, { ...readProgress(storageKey, fallback), voiceState: progress.voice ? "listening" : "off" });
+    utterance.onstart = () => {
+      const current = readProgress(storageKey, fallback);
+      writeProgress(storageKey, { ...current, voiceState: current.voice ? "speaking" : "off" });
+    };
+    utterance.onend = () => {
+      speakingNow.current = false;
+      const current = readProgress(storageKey, fallback);
+      writeProgress(storageKey, { ...current, voiceState: microphoneWanted.current ? "listening" : "off" });
+      if (microphoneWanted.current) {
+        try {
+          recognition.current?.start();
+        } catch {
+          /* The microphone is already listening. */
+        }
+      }
+    };
     window.speechSynthesis?.cancel();
     window.speechSynthesis?.speak(utterance);
     // Reading the new step is the point of this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress.stepIndex, progress.mode]);
 
-  useEffect(() => {
+  useEffect(() => () => {
+    microphoneWanted.current = false;
+    try {
+      recognition.current?.stop();
+    } catch {
+      /* The microphone was not listening. */
+    }
+  }, []);
+
+  function listen() {
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech) {
-      writeProgress(storageKey, { ...readProgress(storageKey, fallback), voiceState: "unavailable" });
+      microphoneWanted.current = false;
+      patch({ voice: false, voiceState: "unavailable", notice: "Microphone is off. This browser cannot listen." });
       return;
     }
-    const listener = new Speech();
-    listener.continuous = true;
-    listener.interimResults = false;
-    listener.lang = "en-US";
-    listener.onstart = () => writeProgress(storageKey, { ...readProgress(storageKey, fallback), voiceState: "listening" });
-    listener.onresult = (event) => {
-      const said = event.results[event.results.length - 1]?.[0]?.transcript ?? "";
-      if (speakingNow.current || (lastSpoken.current && lastSpoken.current.includes(said.toLowerCase().trim()))) return;
-      const action = parseVoiceCommand(said);
-      if (action) applyVoice(ctxRef.current, action);
-    };
-    listener.onend = () => {
-      if (readProgress(storageKey, fallback).voice && !speakingNow.current) {
-        try {
-          listener.start();
-        } catch {
-          /* start can throw if it is already running */
+    if (!recognition.current) {
+      const listener = new Speech();
+      listener.continuous = true;
+      listener.interimResults = false;
+      listener.lang = "en-US";
+      listener.onstart = () => {
+        const current = readProgress(storageKey, fallback);
+        writeProgress(storageKey, { ...current, voice: true, voiceState: "listening", notice: "Microphone is on." });
+      };
+      listener.onresult = (event) => {
+        const result = event.results[event.results.length - 1];
+        if (result?.isFinal === false) return;
+        const said = result?.[0]?.transcript ?? "";
+        const heard = said.toLowerCase().trim();
+        if (!heard || speakingNow.current || (lastSpoken.current && lastSpoken.current.includes(heard))) return;
+        const action = parseVoiceCommand(said);
+        if (!action) return;
+        const current = readProgress(storageKey, fallback);
+        writeProgress(storageKey, { ...current, notice: `Heard “${said.trim()}”.` });
+        applyVoice(ctxRef.current, action);
+      };
+      listener.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          microphoneWanted.current = false;
+          const current = readProgress(storageKey, fallback);
+          writeProgress(storageKey, { ...current, voice: false, voiceState: "unavailable", notice: "Microphone is off. Allow the microphone for this page, then tap again." });
         }
+      };
+      listener.onend = () => {
+        if (!microphoneWanted.current) {
+          const current = readProgress(storageKey, fallback);
+          writeProgress(storageKey, { ...current, voice: false, voiceState: "off", notice: "Microphone is off." });
+          return;
+        }
+        window.setTimeout(() => {
+          if (!microphoneWanted.current || speakingNow.current) return;
+          try {
+            listener.start();
+          } catch {
+            /* The microphone is already listening. */
+          }
+        }, 250);
+      };
+      recognition.current = listener;
+    }
+    if (microphoneWanted.current) {
+      microphoneWanted.current = false;
+      try {
+        recognition.current.stop();
+      } catch {
+        /* The microphone was already off. */
       }
-    };
-    recognition.current = listener;
-    if (progress.voice) listener.start();
-    return () => listener.stop();
-  }, [fallback, progress.voice, storageKey]);
+      patch({ voice: false, voiceState: "off", notice: "Microphone is off." });
+      return;
+    }
+    microphoneWanted.current = true;
+    patch({ voice: true, voiceState: "listening", notice: "Microphone is on." });
+    try {
+      recognition.current.start();
+    } catch {
+      /* The microphone is already listening. */
+    }
+  }
 
   async function deduct() {
     patch({ deductError: null });
@@ -374,7 +441,6 @@ export function CookExperience({ recipe, canDeduct, alreadyDeducted = false, sta
   }
 
   const activeTimers = progress.timers.filter((timer) => timer.running || timer.remainingMs > 0);
-  const speechSupported = progress.voiceState !== "unavailable";
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-lg overflow-x-hidden px-4 pb-[calc(12rem+env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -506,10 +572,14 @@ export function CookExperience({ recipe, canDeduct, alreadyDeducted = false, sta
               onAction={(action) => applyVoice(ctx, action)}
             />
           ) : null}
-          <p className="text-base text-cocoa-soft">
-            {!speechSupported && "Voice commands are not available in this browser. The buttons still work."}
-            {progress.voiceState === "listening" && "Nomi is listening."}
-            {progress.voiceState === "speaking" && "Nomi is speaking."}
+          <p className="text-base font-bold text-cocoa" role="status">
+            {progress.voice
+              ? progress.voiceState === "speaking"
+                ? "Microphone is on. Nomi is speaking."
+                : "Microphone is on. Say “next step”, “go back”, or “repeat”."
+              : progress.voiceState === "unavailable"
+                ? "Microphone is off. This browser cannot listen."
+                : "Microphone is off."}
           </p>
         </section>
       )}
@@ -538,7 +608,7 @@ export function CookExperience({ recipe, canDeduct, alreadyDeducted = false, sta
               {progress.deductError && <p className="mt-2 text-cocoa-soft">{progress.deductError}</p>}
             </div>
           )}
-          {progress.deducted && progress.deducted.length > 0 && <p>Updated: {progress.deducted.join(", ")}. Your fridge is saved, and I'll text you the new list.</p>}
+          {progress.deducted && progress.deducted.length > 0 && <p>Updated: {progress.deducted.join(", ")}. Your fridge is saved, and I will text you the new list.</p>}
           {progress.deducted && progress.deducted.length === 0 && <p>Your fridge is unchanged.</p>}
           <button className="rounded-full bg-butter px-5 py-4 text-lg font-bold" type="button" onClick={() => patch({ mode: "overview", stepIndex: 0 })}>View the recipe again</button>
         </section>
@@ -569,8 +639,8 @@ export function CookExperience({ recipe, canDeduct, alreadyDeducted = false, sta
                 <button className="rounded-full bg-white py-3 font-bold" type="button" onClick={() => patch({ showIngredients: true })}>View ingredients</button>
                 <button className="rounded-full bg-white py-3 font-bold" type="button" onClick={() => patch({ mode: "overview" })}>Exit guided cooking</button>
                 <button className="rounded-full bg-white py-3 font-bold" type="button" onClick={() => patch({ narration: !progress.narration })}>{progress.narration ? "Mute Nomi" : "Unmute Nomi"}</button>
-                <button className="col-span-2 rounded-full bg-butter py-3 font-bold" type="button" disabled={!speechSupported} onClick={() => patch({ voice: !progress.voice })}>
-                  {speechSupported ? (progress.voice ? "Mic on" : "Mic off") : "Voice unavailable"}
+                <button className="col-span-2 rounded-full bg-butter py-3 font-bold" type="button" aria-pressed={progress.voice} onClick={listen}>
+                  {progress.voice ? "Microphone is on" : "Microphone is off"}
                 </button>
               </>
             )}
