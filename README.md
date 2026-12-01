@@ -1,345 +1,757 @@
-# Add Nomi to My Personal Portfolio Website
+<div align="center">
 
-Add a new project called **Nomi** to my existing personal portfolio website. Follow the same project card structure, layout, typography, animations, and visual style as my other projects.
+<img src="public/nomi-mascot.png" width="180" alt="Nomi Mascot">
 
-Maintain the existing light and dark modes and ensure that the project is fully responsive on mobile and desktop.
+# 🍳 Nomi
 
-## 1. Project Card
-
-**Project Name:** Nomi
-
-**Project Type:** Agentic AI Application | UBC BizTech KickStart
-
-**Date:** November 2026
-
-**Short Description:**
-
-An agentic AI kitchen companion integrated directly into iMessage that helps users manage groceries, discover personalized recipes, and reduce food waste through intelligent automation.
-
-**Technology Tags:**
-
-- TypeScript
-- Node.js
-- Google Gemini
-- Firebase
-- BlueBubbles
-- Cloudflare
-- Agentic AI
-
-Use the Nomi mascot or promotional image that I provide as the project cover image.
-
-Make the project card clickable, following the same behavior as my existing portfolio projects.
-
-## 2. Project Detail Page
-
-### Project Overview
-
-Nomi is an agentic AI kitchen companion designed to help busy individuals, particularly university students, save money, reduce food waste, and simplify meal preparation.
-
-Unlike traditional grocery management applications, Nomi operates directly through iMessage, eliminating the need to download another application or develop a new daily habit.
-
-Users can send photographs of their grocery receipts or ingredients, receive personalized recipe recommendations, track estimated expiration dates, and access an interactive cooking experience.
+### Your personal AI kitchen companion, one text away.
 
 **Text it. Stock it. Eat it.**
 
-### Inspiration
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
+![Gemini](https://img.shields.io/badge/Google_Gemini-886FBF?style=for-the-badge&logo=googlegemini&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)
+![BlueBubbles](https://img.shields.io/badge/BlueBubbles-2196F3?style=for-the-badge)
+![iMessage](https://img.shields.io/badge/iMessage-34C759?style=for-the-badge&logo=apple&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-As a university student living independently, I frequently found myself purchasing groceries, forgetting about them, and eventually throwing them away after they expired.
+![Status](https://img.shields.io/badge/Status-Early_Prototype-orange)
+![Waitlist](https://img.shields.io/badge/Waitlist-100_Signups-brightgreen)
+![Event](https://img.shields.io/badge/UBC_BizTech-KickStart_2026-blue)
+![Last Commit](https://img.shields.io/github/last-commit/pairotkijja2006-netizen/Nomi)
+![Repo Size](https://img.shields.io/github/repo-size/pairotkijja2006-netizen/Nomi)
+
+[Live Website](https://nomi-liard-alpha.vercel.app/)
+ •
+[Portfolio](https://miopai.com/)
+ •
+[Report a Bug](https://github.com/pairotkijja2006-netizen/Nomi/issues)
+
+</div>
+
+---
+
+## 📖 Table of Contents
+
+- [About the Project](#-about-the-project)
+- [Inspiration](#-inspiration)
+- [Try Nomi](#-try-nomi)
+- [Key Features](#-key-features)
+- [System Architecture](#-system-architecture)
+- [Engineering Decisions](#-engineering-decisions)
+- [Technology Stack](#-technology-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Customer Validation](#-customer-validation)
+- [Challenges and Learning Outcomes](#-challenges-and-learning-outcomes)
+- [Future Roadmap](#-future-roadmap)
+- [Author](#-author)
 
-Between assignments, exams, and other responsibilities, planning meals and managing groceries became an unnecessary source of stress.
+---
+
+## 🌟 About the Project
 
-I wanted to create a solution that addressed food waste while also helping students save money and time. Rather than building another application that users would have to remember to check, I decided to integrate an AI companion into a messaging platform they already use every day.
+Nomi is an agentic AI kitchen companion designed to help
+busy individuals manage groceries, save money, reduce
+food waste, and simplify meal preparation.
 
-### Key Features
+Unlike traditional grocery management applications,
+Nomi integrates directly into iMessage, eliminating
+the need to download another application or regularly
+update a separate grocery dashboard.
 
-Create a visually engaging feature section with icons or screenshots for each of the following features.
+By combining multimodal AI, persistent memory,
+personalized recommendations, and backend automation,
+Nomi aims to make managing groceries as effortless
+as texting a friend.
 
-**Multimodal Grocery Recognition**
+Developed for **UBC BizTech KickStart — November 2026**.
 
-Users can upload photographs of receipts or ingredients. Gemini analyzes the images, identifies groceries, and estimates expiration dates for user confirmation.
+---
 
-**Persistent Virtual Fridge**
+## 💡 Inspiration
 
-Firebase stores each user's grocery inventory, including ingredient quantities, estimated expiration dates, and dietary preferences.
+As a university student living independently, I often
+purchase groceries with the intention of cooking,
+only to forget about them until they expire.
 
-**Personalized Recipe Generation**
+Between assignments, exams, and other responsibilities,
+managing groceries and planning meals can become
+another unnecessary source of stress.
 
-Nomi recommends recipes based on confirmed ingredient availability, dietary restrictions, cooking experience, and available kitchen equipment.
+For students living on limited budgets, wasting food
+also means wasting money.
 
-**Interactive Guided Cooking**
+I wanted to create a solution that addresses these
+problems without introducing another application
+that users need to remember to check.
 
-Users receive personalized recipe links through iMessage, allowing them to view complete recipes or follow step-by-step cooking instructions with integrated timers.
+Nomi was created to address four everyday problems:
 
-**Hands-Free Cooking**
+- Forgetting what ingredients are already available.
+- Allowing groceries to expire before using them.
+- Purchasing ingredients that are already at home.
+- Struggling to turn available groceries into meals.
 
-Voice commands allow users to navigate cooking instructions and control timers on supported browsers.
+**Food waste is not always a motivation problem.
+Sometimes, it is a memory and coordination problem.**
 
-**Automatic Inventory Management**
+---
 
-After completing a recipe, users can confirm their ingredient consumption. Nomi updates their virtual fridge and sends an updated inventory summary through iMessage.
+## 📱 Try Nomi
 
-**Expiration Reminders**
+You can interact with Nomi directly through iMessage.
 
-Nomi helps users identify ingredients approaching their estimated expiration dates and encourages them to use those ingredients before purchasing more groceries.
+### Getting Started
 
-## 3. Technical Architecture
+1. Open Messages on your Apple device.
+2. Start a new conversation.
+3. Enter `nomi670506@gmail.com`.
+4. Send **Hi** to begin.
+5. Complete the personalized onboarding conversation.
 
-Create a visually appealing system architecture diagram that explains how Nomi's different technologies communicate.
+### Example Messages
 
-Use actual HTML, CSS, or SVG components rather than a static screenshot so that the diagram remains responsive and supports light and dark modes.
+- "What do I have in my fridge?"
+- "What ingredients should I use soon?"
+- "Can you make me a high-protein breakfast?"
+- "I want to make a yogurt bowl."
+- "Add three eggs to my fridge."
+- "What can I cook in 15 minutes?"
 
-The architecture should contain the following components:
+You can also send photographs of grocery receipts
+or individual ingredients.
 
-### iMessage — User Interface
+> [!IMPORTANT]
+> An active iMessage account is required.
+> Ensure that the send arrow is blue before sending
+> a message. If it appears green, verify your iMessage
+> settings and the recipient's email address.
 
-- Incoming text messages
-- Grocery receipts
-- Ingredient photographs
-- Personalized responses
+> [!NOTE]
+> Nomi is currently an early-stage prototype.
+> Users may encounter minor bugs, and availability
+> depends on the messaging server being online.
 
-### BlueBubbles — Messaging Infrastructure
+---
 
-- REST API
-- Incoming webhooks
-- Outgoing message delivery
+## ✨ Key Features
 
-### Cloudflare Tunnel — Connectivity
+### 🧠 Personalized Onboarding
 
-- Connects the backend to the locally hosted BlueBubbles server.
+Nomi learns about each user through a conversational
+onboarding process, including:
 
-### TypeScript and Node.js — Agent Orchestration
+- Dietary preferences and restrictions.
+- Food allergies and intolerances.
+- Cooking experience.
+- Available kitchen equipment.
+- Preferred cooking duration.
+- Personal goals and meal preferences.
 
-- Conversation routing
-- Request management
-- Message deduplication
-- Ingredient validation
-- Reusable conversation templates
-- Recipe generation management
-- Function execution
+These preferences are designed to persist across
+future conversations.
 
-### Google Gemini — AI Reasoning
+### 📸 Multimodal Grocery Recognition
 
-- Natural language understanding
-- Multimodal image recognition
-- Personalized recipe generation
-- Structured AI outputs
+Users can send images of grocery receipts, food
+packaging, or actual ingredients.
 
-### Firebase Cloud Firestore — Persistent Memory
+Gemini processes the images to identify groceries,
+extract available information, and estimate shelf
+lives.
 
-- User profiles
-- Dietary preferences
-- Grocery inventories
-- Conversation context
-- Saved recipes
-- Cooking sessions
+Users can confirm or correct the extracted information
+before saving it to their inventory.
 
-### Interactive Cooking Website — Frontend
+### 🧊 Persistent Virtual Fridge
 
-- Complete recipe view
-- Guided cooking
-- Voice commands
-- Timers
-- Inventory consumption confirmation
+Nomi maintains a personalized grocery inventory
+using Firebase Cloud Firestore.
 
-Show the communication between the components using arrows.
+The inventory tracks:
 
-The cooking website should communicate with the backend, which retrieves and updates Firebase data. The backend then sends updated inventory information through BlueBubbles to iMessage.
+- Ingredient names.
+- Available quantities.
+- Measurement units.
+- Estimated expiration dates.
+- Purchase dates when available.
+- Remaining ingredients after cooking.
 
-Make the architecture diagram consistent with the doodle-style design of my portfolio while incorporating Nomi's cream, brown, yellow, and pastel green brand colors.
+### 🥗 Personalized Recipe Recommendations
 
-## 4. Engineering Decisions
+Nomi is designed to generate recipes based on:
 
-Create a section explaining the technical decisions behind Nomi.
+- Actual grocery inventory.
+- Ingredient availability.
+- Dietary restrictions.
+- Cooking experience.
+- Available kitchen equipment.
+- Preferred preparation time.
 
-### Hybrid Agentic AI Architecture
+When ingredient availability is uncertain, Nomi
+asks users for clarification instead of assuming
+they own the ingredient.
+
+### 👨‍🍳 Interactive Guided Cooking
+
+Users can access a mobile-friendly cooking interface
+through recipe links sent directly in iMessage.
+
+The interface is designed to support:
+
+- Complete recipe instructions.
+- Ingredient measurements.
+- Step-by-step guided cooking.
+- Integrated cooking timers.
+- Cooking progress tracking.
+- Voice commands on compatible browsers.
+
+### 🔄 Automatic Inventory Updates
+
+After completing a recipe, users can confirm
+the ingredients and quantities they consumed.
 
-Instead of relying on Gemini for every operation, I designed Nomi to combine AI reasoning with deterministic programming.
+The intended workflow deducts these quantities
+from their Firebase inventory and sends an
+updated fridge summary through iMessage.
 
-Gemini handles complex tasks such as image recognition, natural language understanding, and personalized recipe generation.
+### ⏰ Expiration Reminders
 
-Traditional TypeScript logic handles predictable operations such as inventory calculations, timers, database queries, and predefined responses.
+Nomi helps users identify ingredients approaching
+their estimated expiration dates and encourages
+them to use these ingredients first.
 
-This architecture is designed to minimize unnecessary API calls, reduce operational costs, and improve system reliability.
+Expiration estimates are informational and do
+not guarantee that food is safe to consume.
 
-### Persistent Context and Memory
+---
 
-Unlike a traditional stateless chatbot, Nomi maintains persistent user information through Firebase.
+## 🏗 System Architecture
 
-The agent retrieves relevant user preferences and grocery inventory before generating recommendations, allowing it to provide more personalized and context-aware responses.
+Nomi uses a hybrid agentic AI architecture that
+combines intelligent reasoning with traditional
+software engineering.
 
-### Asynchronous Request Management
+```mermaid
+flowchart TD
+    A["User - iMessage"]
+    B["BlueBubbles - Messaging Server"]
+    C["Cloudflare Tunnel"]
+    D["Nomi Agent - TypeScript / Node.js"]
+    E["Google Gemini API"]
+    F["Firebase Cloud Firestore"]
+    G["Next.js Cooking Website"]
+    H["Recipe and Conversation Templates"]
 
-One challenge was preventing users from triggering multiple competing recipe generation requests by sending messages in quick succession.
+    A <-->|Messages and Images| B
+    B <-->|REST API Connectivity| C
+    C <--> D
+    D <-->|AI Reasoning and Structured Output| E
+    D <-->|Persistent Memory and Inventory| F
+    D <-->|Deterministic Responses| H
+    G <-->|Recipe Retrieval and Completion| D
 
-The architecture incorporates per-user processing states and message deduplication to address duplicate responses and unnecessary AI API consumption.
+    style A fill:#dbeafe,stroke:#3178c6,color:#222
+    style B fill:#dbeafe,stroke:#2196f3,color:#222
+    style C fill:#ffedd5,stroke:#f38020,color:#222
+    style D fill:#fef3c7,stroke:#d97706,color:#222
+    style E fill:#ede9fe,stroke:#8b5cf6,color:#222
+    style F fill:#fef3c7,stroke:#f59e0b,color:#222
+    style G fill:#dcfce7,stroke:#22c55e,color:#222
+    style H fill:#fce7f3,stroke:#ec4899,color:#222
+```
 
-### AI Output Validation
+### System Workflow
 
-AI-generated recommendations must be validated against actual grocery inventory and dietary restrictions.
+1. The user sends a message or image through iMessage.
+2. BlueBubbles receives the message.
+3. The backend identifies the user and retrieves
+   relevant information from Firebase.
+4. Gemini handles tasks requiring intelligent reasoning.
+5. The backend validates the generated information.
+6. Relevant data is saved to Firebase.
+7. A personalized response is delivered through iMessage.
+8. Recipe links open the interactive cooking website.
+9. Confirmed cooking completion updates the inventory.
 
-When an ingredient's availability is unknown, Nomi asks the user for clarification rather than assuming they own it.
+---
 
-## 5. Challenges and Learning Outcomes
+## ⚙️ Engineering Decisions
 
-One of the biggest challenges I encountered was integrating iMessage while working with a limited development budget.
+### 1. Hybrid Agentic AI Architecture
 
-I initially explored Twilio and Photon, but their pricing structures made them less suitable for a low-budget student project. After researching alternative solutions, I discovered BlueBubbles and established a locally hosted messaging server connected through Cloudflare Tunnel.
+Rather than using an LLM for every operation, Nomi
+separates intelligent reasoning from deterministic
+backend operations.
 
-Other challenges included maintaining accurate AI conversation context, preventing duplicate responses, improving recipe generation speed, and synchronizing grocery inventories between iMessage and the interactive cooking website.
+| Task | Processing Method |
+| --- | --- |
+| Receipt recognition | Gemini |
+| Ingredient image recognition | Gemini |
+| Natural language understanding | Gemini |
+| Complex recipe generation | Gemini |
+| Inventory retrieval | Firebase |
+| Quantity calculations | TypeScript |
+| Standard responses | Predefined templates |
+| Recipe rendering | Next.js |
+| Cooking timers | Frontend logic |
+| Inventory updates | Backend logic |
 
-Through this project, I gained practical experience in:
+This architecture is designed to reduce unnecessary
+AI API calls, improve reliability, and minimize
+operational expenses.
 
-- Agentic AI system design
-- Multimodal AI integration
-- REST APIs and webhooks
-- NoSQL database architecture
-- Asynchronous programming
-- Concurrency management
-- Persistent memory systems
-- Server hosting and network connectivity
-- AI API cost optimization
-- Full-stack development
-- Product development and customer discovery
+### 2. Persistent User Memory
 
-The most valuable lesson was learning to remain adaptable when initial technical solutions did not work. Instead of abandoning the project because of financial or technical constraints, I continued experimenting until I found a more practical solution.
+Unlike a stateless chatbot, Nomi maintains persistent
+user context using Firebase Cloud Firestore.
 
-## 6. Project Impact and Customer Validation
+The backend can retrieve relevant grocery inventories,
+preferences, saved recipes, and conversation context
+before processing new requests.
 
-Create a visually prominent statistics section.
+### 3. Reusable Recipe Templates
+
+Frequently requested recipes can use standardized
+recipe structures rather than generating every
+component from scratch.
+
+The backend populates reusable templates with
+validated AI-generated information and inventory data.
+
+The objective is to improve response times and
+reduce unnecessary token consumption.
+
+### 4. AI Output Validation
+
+Language models can generate convincing responses
+that are not supported by actual user information.
+
+Nomi's validation strategy checks recommendations
+against confirmed inventory and dietary restrictions.
+
+Ingredient availability is distinguished between:
+
+- Available.
+- Insufficient quantity.
+- Unknown availability.
+- Confirmed missing.
+- Optional.
+
+This prevents the agent from blindly assuming
+that users own every ingredient required by a recipe.
+
+### 5. Asynchronous Request Management
+
+Users may send multiple messages while the AI
+is processing a previous request.
+
+Nomi's request-management design incorporates:
+
+- Per-user processing states.
+- Incoming message deduplication.
+- Persistent request identifiers.
+- Processing acknowledgments.
+- Centralized response dispatch.
+- Duplicate response prevention.
+
+These safeguards aim to prevent competing recipe
+generation requests and unnecessary AI API consumption.
+
+### 6. Inventory Consistency
+
+The messaging agent and cooking website share
+the same persistent inventory.
+
+The cooking completion workflow is designed
+to prevent:
+
+- Duplicate ingredient deductions.
+- Negative inventory quantities.
+- Inconsistent user data.
+- Duplicate completion notifications.
+
+The intended result is a consistent grocery inventory
+regardless of which interface the user interacts with.
+
+---
+
+## 🛠 Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| TypeScript | Type-safe application development |
+| Node.js | Backend application logic |
+| Next.js | Full-stack web framework |
+| Tailwind CSS | Responsive interface styling |
+| Framer Motion | Interface animations |
+| Google Gemini API | Multimodal AI and reasoning |
+| Firebase Firestore | Persistent memory and inventory |
+| BlueBubbles | iMessage integration |
+| Cloudflare Tunnel | Messaging server connectivity |
+| REST APIs | Communication between services |
+| Webhooks | Event-driven message processing |
+| Web Speech API | Supported browser voice commands |
+| Vercel | Web application deployment |
+| Git and GitHub | Version control |
+| Cursor | AI-assisted development |
+
+---
+
+## 📂 Project Structure
+
+```text
+Nomi/
+├── app/
+├── assets/
+├── components/
+│   └── doodles/
+├── data/
+├── lib/
+├── messaging/
+├── public/
+├── scripts/
+├── .env.example
+├── .firebaserc
+├── .gitignore
+├── firebase.json
+├── firestore.rules
+├── next.config.ts
+├── package.json
+├── railway.toml
+├── tsconfig.json
+└── README.md
+```
 
-**100**
+### Directory Overview
 
-Waitlist sign-ups generated through social media outreach and marketing efforts.
+- `app/` — Next.js pages and API routes.
+- `assets/` — Project artwork and branding assets.
+- `components/` — Reusable interface components.
+- `components/doodles/` — Hand-drawn SVG illustrations.
+- `data/` — Application data.
+- `lib/` — Shared application logic and integrations.
+- `messaging/` — Messaging-related implementation.
+- `public/` — Public images and static assets.
+- `scripts/` — Development and asset-generation scripts.
 
-**1**
+---
 
-Messaging platform that users already use daily, with no additional application to download.
+## 🚀 Getting Started
 
-**End-to-End Prototype**
+### Prerequisites
 
-Connecting AI reasoning, persistent memory, messaging infrastructure, and interactive cooking assistance.
+- Node.js
+- npm
+- Firebase project
+- Google Gemini API access for AI functionality
+- macOS and BlueBubbles for iMessage integration
 
-Clearly identify the 100 sign-ups as waitlist registrations, not active or paying customers.
+### 1. Clone the Repository
 
-Mention that the project was developed as part of UBC BizTech KickStart in November 2026.
+```bash
+git clone https://github.com/pairotkijja2006-netizen/Nomi.git
+cd Nomi
+```
 
-## 7. Business Model
+### 2. Install Dependencies
 
-Include a concise section explaining Nomi's proposed business model.
+```bash
+npm install
+```
 
-Nomi follows a trust-first approach by offering its core grocery management, expiration reminders, and recipe recommendation features for free.
+### 3. Configure Environment Variables
 
-Future monetization will focus on convenient grocery reordering through messaging, with a proposed $1.99 transaction fee and a 5% grocery partner commission.
+```bash
+cp .env.example .env.local
+```
 
-Clearly label this as a proposed future revenue model, rather than an existing revenue stream.
+Populate the required environment variables using
+the existing `.env.example` configuration.
 
-## 8. Try Nomi
+Depending on which functionality is being configured,
+credentials may be required for:
 
-Include a prominent "Try Nomi" section where visitors can interact with the actual AI companion.
+- Firebase.
+- Google Gemini.
+- BlueBubbles.
+- SMTP email services.
+- Public application URLs.
 
-**Meet your new kitchen companion. No app to download. Just iMessage.**
+> [!WARNING]
+> Never commit API keys, Firebase service account
+> credentials, messaging server passwords, or
+> private environment files to GitHub.
 
-To start a conversation:
+### 4. Configure Firebase
 
-1. Open iMessage on an Apple device.
-2. Start a new conversation with nomi670506@gmail.com.
-3. Send "Hi" to begin.
+Create or connect the appropriate Firebase project
+and configure its Firestore database.
 
-Include the Nomi QR code that I provide.
+Review the included `firestore.rules` file before
+deploying security rules.
 
-Add a button labeled "Chat with Nomi" that opens the following link:
+```bash
+npx firebase-tools@latest login
+npm run deploy:rules
+```
 
-`sms:nomi670506@gmail.com`
+### 5. Start the Development Server
 
-Include a small note explaining that Nomi is currently an early-stage prototype and may occasionally experience minor bugs or limited server availability.
+```bash
+npm run dev
+```
 
-Users must have an active iMessage account. A blue send arrow indicates that iMessage recognizes the recipient. If the arrow appears green, users should check their iMessage settings and verify the recipient address.
+Open:
 
-Do not embed the entire Nomi backend into my portfolio. The portfolio should link to the existing live Nomi service.
+```text
+http://localhost:3000
+```
 
-Never expose any Gemini API keys, Firebase Admin credentials, BlueBubbles passwords, or private backend endpoints.
+### 6. Configure iMessage Integration
 
-## 9. Demo Video and Screenshots
+For messaging functionality:
 
-Place the Nomi demonstration video at the very top of the project detail page, similar to my other projects with gameplay or demonstration videos.
+1. Install BlueBubbles on a compatible Mac.
+2. Sign into Messages with an active Apple Account.
+3. Configure the BlueBubbles server.
+4. Configure secure backend connectivity.
+5. Set up the required messaging credentials.
+6. Configure incoming message webhooks.
 
-Below the video, create a screenshot gallery showcasing:
+Refer to the official documentation:
 
-- Personalized onboarding through iMessage
-- Receipt scanning
-- Virtual fridge inventory
-- Personalized recipe recommendations
-- Guided cooking interface
-- Automatic fridge inventory updates
+[BlueBubbles Documentation](https://docs.bluebubbles.app/)
 
-Use the actual media assets that I provide.
+Running the web application alone does not
+automatically start the iMessage agent. Follow
+the messaging implementation's configuration
+requirements separately.
 
-Do not fabricate screenshots, testimonials, or application functionality.
+---
 
-If a media asset has not been provided yet, create a clearly identifiable placeholder that I can replace later.
+## 📈 Customer Validation
 
-## 10. Project Links
+<div align="center">
 
-Include buttons for:
+### 100 Waitlist Sign-ups
 
-- Chat with Nomi
-- Devpost
-- GitHub
-- Project Website
+Early interest generated through social media
+outreach and marketing efforts.
 
-Only display links that I have actually provided. Do not invent URLs or display nonfunctional buttons.
+</div>
 
-## 11. Future Roadmap
+Customer discovery helped identify three important
+motivations:
 
-Include a concise future development section covering:
+| Customer Segment | Primary Motivation |
+| --- | --- |
+| University students | Affordable and convenient meals |
+| Busy individuals | Reduced meal planning effort |
+| Working professionals | Saving money and simplifying meal prep |
 
-- Calendar-aware meal planning
-- Automated grocery reordering
-- Improved recipe generation speed
-- More accurate ingredient recognition
-- Enhanced proactive reminders
-- Cross-platform messaging support
-- Food waste and money-saving analytics
-- Scalable messaging infrastructure
+An important takeaway was that users are not
+necessarily motivated by food waste alone.
 
-Clearly distinguish existing features, prototype features, and planned functionality.
+Saving money, reducing stress, and simplifying
+daily routines are also significant sources of value.
 
-## 12. Technical Skills
+The 100 registrations represent waitlist sign-ups,
+not active or paying customers.
 
-Add the following skills to the project detail page and incorporate relevant new skills into my existing portfolio skills section without duplicating existing entries.
+---
 
-**Programming**
+## 💰 Proposed Business Model
 
-TypeScript, JavaScript, Node.js
+Nomi follows a trust-first approach.
 
-**AI and Machine Learning**
+### Phase 1 — Build Trust
 
-Agentic AI, Google Gemini API, Multimodal AI, Prompt Engineering, Structured AI Outputs
+Offer core functionality for free:
 
-**Backend and Infrastructure**
+- Virtual fridge management.
+- Expiration reminders.
+- Personalized recipe recommendations.
+- Cooking assistance.
 
-Firebase Cloud Firestore, REST APIs, Webhooks, Cloudflare Tunnel, BlueBubbles, NoSQL Databases
+### Phase 2 — Monetize Convenience
 
-**Software Engineering**
+Introduce optional grocery reordering through
+future grocery partner integrations.
 
-Asynchronous Programming, Concurrency Management, API Integration, System Architecture, Persistent State Management, Full-Stack Development
+The proposed revenue model includes:
 
-## 13. Design Requirements
+- $1.99 transaction fee per order.
+- 5% grocery partner commission.
 
-Preserve the existing portfolio's doodle and hand-drawn aesthetic.
+An $80 grocery order would generate approximately
+$5.99 in gross revenue under these assumptions.
 
-Use Nomi's brand colors as accents specifically within this project:
+This is a proposed business model, not an existing
+revenue stream or confirmed grocery partnership.
 
-- Cream backgrounds
-- Warm brown typography
-- Pastel yellow
-- Soft green
-- Light pink
+---
 
-Include subtle hand-drawn decorations, food-related illustrations, and playful animations without sacrificing professionalism.
+## 🚧 Challenges and Learning Outcomes
 
-The project page should communicate both the entrepreneurial value and technical complexity of Nomi. It should demonstrate that this project is more than a Gemini-powered chatbot: it is an integrated AI system with persistent memory, messaging infrastructure, backend automation, and an interactive frontend.
+### iMessage Integration on a Limited Budget
 
-Preserve all existing portfolio projects, navigation, animations, and light/dark mode functionality.
+One of the biggest challenges was finding an
+affordable method of integrating conversational
+AI into iMessage.
 
-Inspect the existing codebase and reuse its current components wherever possible instead of unnecessarily rebuilding the website.
+I initially explored Twilio and Photon, but their
+pricing structures made them less suitable for
+the project's limited budget.
+
+After researching and experimenting with different
+approaches, I discovered BlueBubbles and explored
+a locally hosted messaging infrastructure
+connected through Cloudflare Tunnel.
+
+### AI Reliability
+
+Early recipe recommendations occasionally included
+ingredients that users did not own or failed to
+follow the original recipe request.
+
+This highlighted the importance of persistent
+context, structured outputs, ingredient validation,
+and clarification questions.
+
+### Performance and Concurrency
+
+Slow recipe generation and duplicate messages
+introduced additional engineering challenges.
+
+These motivated the exploration of reusable
+templates, asynchronous request management,
+per-user processing states, and message deduplication.
+
+### Key Learning Outcomes
+
+Through this project, I developed practical
+experience in:
+
+- Agentic AI architecture.
+- Multimodal AI integration.
+- REST API development.
+- Webhook-based communication.
+- Prompt engineering.
+- Structured AI outputs.
+- NoSQL database management.
+- Asynchronous programming.
+- Concurrency management.
+- Persistent memory systems.
+- Local server infrastructure.
+- Full-stack development.
+- AI API cost optimization.
+- Product development and customer discovery.
+
+The most valuable lesson was the importance of
+adaptability and persistence.
+
+When an initial technical approach became too
+expensive or impractical, I continued researching
+and experimenting with alternatives.
+
+---
+
+## 🗺 Future Roadmap
+
+### Current Prototype
+
+- [x] Waitlist landing page.
+- [x] Firebase waitlist integration.
+- [x] Automated welcome emails.
+- [x] Initial iMessage integration.
+- [x] Virtual fridge prototype.
+- [x] Expiration reminder prototype.
+- [x] Initial receipt and photo recognition.
+
+### Ongoing Development
+
+- [ ] Improve grocery recognition accuracy.
+- [ ] Improve inventory-based recipe validation.
+- [ ] Improve guided cooking reliability on mobile.
+- [ ] Optimize recipe generation latency.
+- [ ] Strengthen duplicate message prevention.
+- [ ] Improve automatic inventory synchronization.
+- [ ] Expand hands-free cooking support.
+- [ ] Improve messaging server availability.
+
+### Future Features
+
+- [ ] Calendar-aware meal planning.
+- [ ] Personalized weekly meal schedules.
+- [ ] Automatic grocery reordering.
+- [ ] Grocery store partnerships.
+- [ ] Money-saving analytics.
+- [ ] Food waste impact tracking.
+- [ ] Cross-platform messaging support.
+- [ ] Scalable messaging infrastructure.
+
+---
+
+## 🔒 Privacy and Security
+
+Nomi is designed to handle personal grocery
+information and dietary preferences responsibly.
+
+Development priorities include:
+
+- Secure storage of credentials.
+- User-specific data isolation.
+- Protected recipe access.
+- Minimal collection of unnecessary personal data.
+- Explicit confirmation before inventory modifications.
+- Responsible handling of dietary restrictions.
+
+Nomi is an early-stage prototype and is not a
+substitute for professional dietary advice or
+established food safety guidance.
+
+---
+
+## 👨‍💻 Author
+
+**Jiratip Pairotkijja**
+
+Business and Computer Science — University of
+British Columbia
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-miopai.com-D97706?style=for-the-badge)](https://miopai.com/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/pairotkijja2006-netizen)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jiratip-pairotkijja-b94a242b1/)
+
+---
+
+## 🙏 Acknowledgments
+
+- UBC BizTech KickStart 2026
+- Team K16Z
+- Google Gemini
+- Firebase
+- BlueBubbles open-source community
+- Everyone who provided feedback and joined
+  the Nomi waitlist
+
+---
+
+<div align="center">
+
+<img src="public/nomi-mascot.png" width="100" alt="Nomi">
+
+### Help us make every fridge count.
+
+**Less waste. More taste. One text at a time.**
+
+⭐ Star this repository if you like the project!
+
+</div>
