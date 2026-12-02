@@ -55,6 +55,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Public feedback from the waitlist page. Anyone can send a note. Nobody can read the list from the website.
+    match /feedback/{entryId} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['message', 'name', 'createdAt'])
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 2
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.createdAt == request.time;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

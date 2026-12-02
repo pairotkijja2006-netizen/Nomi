@@ -80,7 +80,7 @@ function writeFileLink(link: RecipeLink) {
   fs.writeFileSync(filePath(), JSON.stringify({ links }));
 }
 
-async function firestore() {
+export async function adminFirestore() {
   const { cert, getApps, initializeApp } = await import("firebase-admin/app");
   const { getFirestore } = await import("firebase-admin/firestore");
   if (!getApps().length) {
@@ -89,6 +89,10 @@ async function firestore() {
     initializeApp({ credential });
   }
   return getFirestore();
+}
+
+async function firestore() {
+  return adminFirestore();
 }
 
 export function toPublicRecipe(recipe: Recipe, usesInventory: boolean): PublicRecipe {

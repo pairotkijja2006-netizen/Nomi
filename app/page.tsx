@@ -1,4 +1,5 @@
 import { FAQ } from "@/components/FAQ";
+import { FeedbackForm } from "@/components/FeedbackForm";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
@@ -11,6 +12,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <FeedbackForm />
         <MeetNomi />
         <HowItWorks />
         <FAQ />
